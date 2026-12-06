@@ -169,6 +169,26 @@ td .sub{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:30px;font-size:12px;font-weight:800;white-space:nowrap}
 .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .b-red{background:var(--red-soft);color:var(--red)}
+.b-gray{background:var(--surface-2);color:var(--muted)}
+.pl-table td{vertical-align:middle}
+.pl-table tr.pl-today td{background:var(--teal-soft)}
+.pl-table tr.pl-past td{opacity:.88}
+.pl-day{font-weight:800}
+.pl-wk{display:inline-block;margin-right:6px;font-size:11px;font-weight:800;color:var(--amber)}
+.tr-yes{color:var(--green);font-weight:800}
+.tr-no{color:var(--muted);font-weight:800}
+.pl-note{max-width:260px;white-space:pre-wrap;font-size:13px}
+.pl-mine{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pl-mine .grow{flex:1;min-width:220px}
+.pl-mine h3{margin:0 0 6px;font-size:17px}
+.pl-rev{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--amber-soft);color:#8a5600;font-weight:700;white-space:pre-wrap}
+[data-theme="dark"] .pl-rev{color:#f3c56b}
+.pl-trbox{border:1px dashed var(--line);border-radius:12px;padding:10px 14px;margin-top:6px}
+.pr-daily{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pr-daily .chip{font-size:12px;padding:4px 10px}
+#plMonthsCard,#plMyCard{margin-bottom:18px}
+@media print{ .pl-table tr.pl-today td{background:none} }
+
 .b-green{background:var(--green-soft);color:var(--green)}
 .b-amber{background:var(--amber-soft);color:var(--amber)}
 .b-navy{background:#e6ecfa;color:var(--navy-3)}
@@ -424,6 +444,7 @@ tr.row-sel td{background:color-mix(in srgb,var(--navy-3) 7%,transparent)}
     <div class="nav" data-page="log"><span data-ic="list"></span> سجل الزيارات</div>
     <div class="nav" data-page="follow"><span data-ic="alert"></span> المتابعات العاجلة <span class="count hidden" id="followCount">0</span></div>
     <div class="nav" data-page="approvals"><span data-ic="stamp"></span> متابعة اعتماد المدارس <span class="count hidden" id="apCount">0</span></div>
+    <div class="nav" data-page="plans"><span data-ic="calendar"></span> الخطط الشهرية <span class="count hidden" id="plNavCount">0</span></div>
     <div class="nav" data-page="msgs"><span data-ic="mail"></span> الرسائل والتنبيهات <span class="count hidden" id="msgCount">0</span></div>
     <div class="nav-label">البيانات الأساسية</div>
     <div class="nav" data-page="schools"><span data-ic="school"></span> المدارس</div>
@@ -660,6 +681,45 @@ tr.row-sel td{background:color-mix(in srgb,var(--navy-3) 7%,transparent)}
         </div>
       </section>
 
+      <!-- MONTHLY PLANS -->
+      <section class="page" id="page-plans">
+        <div id="plAlerts"></div>
+        <div class="card no-print" style="margin-bottom:18px;padding:14px 18px">
+          <div class="filters">
+            <select class="input" id="plYear" title="العام الدراسي"></select>
+            <select class="input" id="plMonth" title="الشهر"></select>
+            <select class="input pl-mgr" id="plDept" title="القسم"></select>
+            <select class="input pl-mgr" id="plSpec" title="الأخصائي"></select>
+            <select class="input" id="plTr" title="النقل"><option value="">النقل: الكل</option><option value="yes">يحتاج نقل</option><option value="no">لا يحتاج نقل</option><option value="pending">بانتظار حجز النقل</option><option value="booked">تم حجز النقل</option><option value="unavailable">تعذّر حجز النقل</option></select>
+            <select class="input" id="plSt" title="حالة الزيارة"><option value="">كل الحالات</option><option value="planned">مخططة</option><option value="done">منفّذة</option><option value="missed">لم تُنفَّذ</option><option value="postponed">مؤجلة</option><option value="cancelled">ملغاة</option></select>
+            <input class="input" id="plSearch" placeholder="بحث باسم المدرسة أو الأخصائي" style="flex:1;min-width:170px">
+            <button class="btn btn-ghost btn-sm" id="plReset">مسح الفلاتر</button>
+          </div>
+        </div>
+        <div class="kpis" id="plKpis"></div>
+        <div class="card pl-me" id="plMyCard"></div>
+        <div class="card pl-mgr" id="plMonthsCard">
+          <div class="card-h"><h3><span data-ic="users"></span> متابعة خطط الأخصائيين <span class="hint" id="plMonthsT"></span></h3>
+            <div class="filters no-print"><button class="btn btn-ghost btn-sm" id="plRemindAll"><span data-ic="bell"></span> تذكير من لم يرسل خطته</button><button class="btn btn-teal btn-sm" id="plApproveAll"><span data-ic="check"></span> اعتماد كل الخطط المرسلة</button></div></div>
+          <div class="table-wrap"><table><thead><tr><th>الأخصائي</th><th>القسم</th><th>الزيارات</th><th>طلبات النقل</th><th>بانتظار الحجز</th><th>حالة الخطة</th><th class="no-print">إجراءات</th></tr></thead><tbody id="plMonthsBody"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-h">
+            <h3><span data-ic="calendar"></span> <span id="plTitle">خطة زيارات المدارس بالمحافظة</span> <span class="badge b-teal" id="plCountB">0</span></h3>
+            <div class="filters no-print">
+              <button class="btn btn-primary btn-sm" id="plAddBtn"><span data-ic="plus"></span> إضافة زيارة للخطة</button>
+              <button class="btn btn-ghost btn-sm" data-imp="plans"><span data-ic="upload"></span> استيراد Excel</button>
+              <span class="exp-bar" data-exp="plans"></span>
+            </div>
+          </div>
+          <div class="bulk-bar no-print hidden" id="plBulk"></div>
+          <div class="table-wrap"><table class="pl-table">
+            <thead><tr><th class="no-print sel-col"><input type="checkbox" id="plAll" title="تحديد زيارات هذه الصفحة"></th><th>اليوم</th><th>التاريخ</th><th>الاسم</th><th>المدرسة</th><th>يحتاج نقل</th><th>ملاحظات</th><th>الحالة</th><th class="no-print">إجراءات</th></tr></thead>
+            <tbody id="plBody"></tbody></table></div>
+          <div class="pager no-print"><span id="plInfo"></span><div class="filters"><button class="btn btn-ghost btn-sm" id="plPrev">السابق</button><button class="btn btn-ghost btn-sm" id="plNext">التالي</button></div></div>
+        </div>
+      </section>
+
       <!-- MESSAGES -->
       <section class="page" id="page-msgs">
         <div class="card">
@@ -697,6 +757,33 @@ tr.row-sel td{background:color-mix(in srgb,var(--navy-3) 7%,transparent)}
           <div class="table-wrap"><table>
             <thead id="rHead"></thead>
             <tbody id="rBody"></tbody></table></div>
+        </div>
+      
+
+        <div class="card" id="prCard">
+          <div class="card-h"><h3><span data-ic="calendar"></span> تقارير الخطط الشهرية وحجز النقل</h3><span class="hint" id="prScope"></span></div>
+          <div class="filters no-print" style="margin-bottom:10px">
+            <div class="seg" id="prKindSeg"><button class="on" data-k="group">تقرير جماعي</button><button data-k="single">تقرير فردي</button></div>
+            <select class="input" id="prDept" title="القسم"></select>
+            <select class="input hidden" id="prSpec" title="الأخصائي"></select>
+            <select class="input" id="prTr" title="النقل"><option value="">جميع الزيارات</option><option value="yes">الراغبون في النقل فقط</option><option value="no">غير الراغبين في النقل</option></select>
+          </div>
+          <div class="filters no-print" style="margin-bottom:14px">
+            <label class="hint" style="font-weight:800">الفترة:</label>
+            <select class="input" id="prPeriod"><option value="month">شهر محدد</option><option value="months">عدة أشهر</option><option value="term">فصل دراسي</option><option value="year">عام دراسي</option></select>
+            <select class="input" id="prYear" title="العام الدراسي"></select>
+            <select class="input" id="prM1" title="الشهر"></select>
+            <span class="hint" id="prToLbl">إلى</span>
+            <select class="input" id="prM2" title="إلى شهر"></select>
+            <select class="input" id="prTerm" title="الفصل"></select>
+          </div>
+          <div class="kpis" id="prKpis"></div>
+          <div class="filters no-print" style="margin-bottom:12px">
+            <div class="seg" id="prViewSeg"><button class="on" data-v="summary">ملخص الأخصائيين</button><button data-v="details">تفاصيل الزيارات</button><button data-v="transport">كشف حجز النقل</button><button data-v="months">حسب الشهر</button></div>
+            <span style="margin-right:auto" class="exp-bar" data-exp="planrep"></span>
+          </div>
+          <div id="prDaily"></div>
+          <div class="table-wrap"><table><thead id="prHead"></thead><tbody id="prBody"></tbody></table></div>
         </div>
       </section>
 
@@ -765,8 +852,20 @@ tr.row-sel td{background:color-mix(in srgb,var(--navy-3) 7%,transparent)}
           </div>
         </div>
         <div class="card" style="margin-bottom:18px">
+          <div class="card-h"><h3><span data-ic="calendar"></span> إعدادات الخطط الشهرية</h3></div>
+          <form id="plCfgForm">
+            <div class="grid-form">
+              <div class="field"><label for="cfOpen">يفتح إدخال الخطة يوم (من الشهر السابق للخطة)</label><input class="input" type="number" id="cfOpen" min="15" max="28" required><span class="hint">مثال: 25 = يفتح إدخال خطة ديسمبر يوم 25 نوفمبر</span></div>
+              <div class="field"><label for="cfDeadline">يُغلق إدخال الخطة يوم (من شهر الخطة)</label><input class="input" type="number" id="cfDeadline" min="1" max="28" required><span class="hint">مثال: 7 = يُغلق إدخال خطة ديسمبر بنهاية 7 ديسمبر. بعدها يُدخل ويعدّل رئيس القسم ومسؤول النظام فقط</span></div>
+              <div class="field"><label for="cfNotice">مدة الإشعار المسبق لطلب النقل (بالأيام)</label><input class="input" type="number" id="cfNotice" min="0" max="14" required><span class="hint">طلب النقل لموعد أقرب من هذه المدة يصل كتنبيه عاجل للإدارة</span></div>
+            </div>
+            <label class="switch" style="margin-bottom:14px"><input type="checkbox" id="cfLock"> منع الأخصائي من تعديل خطته أو حذفها بعد اعتمادها (يعدّلها رئيس القسم أو مسؤول النظام فقط)</label>
+            <div><button class="btn btn-primary" type="submit"><span data-ic="save"></span> حفظ الإعدادات</button></div>
+          </form>
+        </div>
+        <div class="card" style="margin-bottom:18px">
           <div class="card-h"><h3><span data-ic="download"></span> النسخ الاحتياطي والاستعادة</h3></div>
-          <p class="hint" style="margin-bottom:14px">النسخة الكاملة تشمل: المستخدمين، الزيارات، المدارس، المعلمين، بنود الاعتماد وحالاتها، الرسائل، الأقسام، والإعدادات والشعارات. احتفظ بها في مكان آمن.</p>
+          <p class="hint" style="margin-bottom:14px">النسخة الكاملة تشمل: المستخدمين، الزيارات، المدارس، المعلمين، بنود الاعتماد وحالاتها، الرسائل، الخطط الشهرية، الأقسام، والإعدادات والشعارات. احتفظ بها في مكان آمن.</p>
           <div class="filters">
             <button class="btn btn-primary" id="backupBtn"><span data-ic="download"></span> تنزيل نسخة احتياطية كاملة</button>
             <label class="btn btn-ghost"><span data-ic="upload"></span> استعادة من نسخة احتياطية<input type="file" id="restoreFile" accept=".json,application/json" hidden></label>
@@ -878,6 +977,66 @@ tr.row-sel td{background:color-mix(in srgb,var(--navy-3) 7%,transparent)}
     <div class="field"><label>المراحل التعليمية في المدرسة</label><div class="perm-grid" id="scStages"></div><span class="hint">تحدد بنود الاعتماد التي تظهر لهذه المدرسة</span></div>
     <div class="field"><label for="scNotes">ملاحظات</label><textarea class="input" id="scNotes" style="min-height:70px"></textarea></div>
   </div><div class="modal-f"><button class="btn btn-primary" type="submit"><span data-ic="save"></span> حفظ</button><button class="btn btn-ghost" type="button" data-close>إلغاء</button></div></form>
+</div></div>
+
+<!-- Plan entry modal -->
+<div class="modal" id="mPlan"><div class="modal-box">
+  <div class="modal-h"><h3 id="mPlanT">إضافة زيارة للخطة</h3><button class="icon-btn" data-close data-ic="x"></button></div>
+  <form id="planForm"><div class="modal-b">
+    <input type="hidden" id="pId">
+    <div class="field pl-mgr" id="pSpecF"><label for="pSpec">الأخصائي <span class="req">*</span></label><select class="input" id="pSpec"></select></div>
+    <div class="grid-form">
+      <div class="field"><label for="pDate">التاريخ <span class="req">*</span></label><input class="input" type="date" id="pDate" required><span class="hint" id="pDayHint"></span></div>
+      <div class="field"><label for="pPurpose">الغرض من الزيارة</label><select class="input" id="pPurpose"></select></div>
+    </div>
+    <div class="field"><label for="pSchoolSel">المدرسة <span class="req">*</span></label><select class="input" id="pSchoolSel"></select><input class="input hidden" id="pSchool" placeholder="اكتب اسم المدرسة" maxlength="120" style="margin-top:8px"><span class="hint" id="pSchoolHint"></span></div>
+    <div class="field"><label>هل تحتاج إلى وسيلة نقل؟ <span class="req">*</span></label>
+      <div class="status-pick" style="grid-template-columns:1fr 1fr">
+        <label><input type="radio" name="pTr" value="yes"> ✓ نعم، أرغب في النقل</label>
+        <label><input type="radio" name="pTr" value="no" checked> ✕ لا أحتاج نقل</label>
+      </div></div>
+    <div class="field"><label for="pNotes">ملاحظات</label><textarea class="input" id="pNotes" maxlength="500" style="min-height:70px" placeholder="مثال: الانطلاق 7:00 صباحاً، مرافقة زميل، زيارة مشتركة..."></textarea></div>
+    <div class="field hidden" id="pStatusF"><label>حالة الزيارة</label>
+      <div class="status-pick" style="grid-template-columns:repeat(4,1fr)">
+        <label><input type="radio" name="pSt" value="planned" checked> مخططة</label>
+        <label><input type="radio" name="pSt" value="done"> منفّذة</label>
+        <label><input type="radio" name="pSt" value="postponed"> مؤجلة</label>
+        <label><input type="radio" name="pSt" value="cancelled"> ملغاة</label>
+      </div></div>
+    <div class="pl-mgr pl-trbox hidden" id="pTrBox">
+      <div class="section-t">حجز وسيلة النقل (لمسؤول النظام ورئيس القسم)</div>
+      <div class="grid-form">
+        <div class="field"><label for="pTrSt">حالة الحجز</label><select class="input" id="pTrSt"><option value="pending">بانتظار الحجز</option><option value="booked">تم الحجز</option><option value="unavailable">تعذّر الحجز</option></select></div>
+        <div class="field"><label for="pTrNote">تفاصيل الحجز</label><input class="input" id="pTrNote" maxlength="200" placeholder="نوع المركبة، السائق، وقت الانطلاق..."></div>
+      </div>
+    </div>
+    <div class="alert-strip as-amber hidden" id="pWarn" style="margin:6px 0 0"></div>
+  </div><div class="modal-f"><button class="btn btn-primary" type="submit"><span data-ic="save"></span> حفظ</button><button class="btn btn-teal" type="button" id="pSaveMore"><span data-ic="plus"></span> حفظ وإضافة أخرى</button><button class="btn btn-ghost" type="button" data-close>إلغاء</button></div></form>
+</div></div>
+
+<!-- Transport booking modal -->
+<div class="modal" id="mPlanTr"><div class="modal-box sm">
+  <div class="modal-h"><h3>حجز وسيلة النقل</h3><button class="icon-btn" data-close data-ic="x"></button></div>
+  <form id="planTrForm"><div class="modal-b">
+    <p class="hint" id="ptInfo" style="margin-bottom:12px"></p>
+    <div class="field"><label>حالة الحجز</label>
+      <div class="status-pick" style="grid-template-columns:repeat(3,1fr)">
+        <label><input type="radio" name="ptSt" value="booked" checked> تم الحجز</label>
+        <label><input type="radio" name="ptSt" value="unavailable"> تعذّر الحجز</label>
+        <label><input type="radio" name="ptSt" value="pending"> بانتظار الحجز</label>
+      </div></div>
+    <div class="field"><label for="ptNote">تفاصيل الحجز (تظهر للأخصائي)</label><input class="input" id="ptNote" maxlength="200" placeholder="نوع المركبة، السائق، وقت ومكان الانطلاق..."></div>
+    <label class="switch"><input type="checkbox" id="ptNotify" checked> إرسال تنبيه للأخصائيين المعنيين</label>
+  </div><div class="modal-f"><button class="btn btn-primary" type="submit"><span data-ic="save"></span> حفظ</button><button class="btn btn-ghost" type="button" data-close>إلغاء</button></div></form>
+</div></div>
+
+<!-- Plan review modal -->
+<div class="modal" id="mPlanRev"><div class="modal-box sm">
+  <div class="modal-h"><h3 id="prvT">مراجعة الخطة</h3><button class="icon-btn" data-close data-ic="x"></button></div>
+  <form id="planRevForm"><div class="modal-b">
+    <p class="hint" id="prvInfo" style="margin-bottom:12px"></p>
+    <div class="field"><label for="prvNote" id="prvLbl">ملاحظات للأخصائي</label><textarea class="input" id="prvNote" maxlength="600" style="min-height:110px"></textarea></div>
+  </div><div class="modal-f"><button class="btn btn-primary" type="submit" id="prvOk">حفظ</button><button class="btn btn-ghost" type="button" data-close>إلغاء</button></div></form>
 </div></div>
 
 <!-- Assign specialists modal -->
@@ -2587,7 +2746,7 @@ $('impTpl').onclick=()=>{
   const sheets=[{name:im.label,headers:im.cols.map(c=>c[1]),rows:[im.cols.map(c=>c[3])]},
     {name:'تعليمات',headers:['العمود','مطلوب','ملاحظات'],rows:[...im.cols.map(c=>[c[1],c[2]?'نعم':'لا',c[4]||'']),[],['احذف صف المثال قبل الاستيراد، ولا تغيّر عناوين الأعمدة','','']]}];
   const ref=[]; const L=Math.max(DEPTS.length,STAGES.length,schools.length,TERMS.length,3);
-  if(['staff','schools','visits','teachers','approvals','items'].includes(k)){ const ss=schools.slice().sort((a,b)=>sortAr(a.name,b.name)); for(let i=0;i<Math.min(L,2000);i++) ref.push([DEPTS[i]||'',STAGES[i]||'',TERMS[i]||'',['معتمدة','غير معتمدة','لم تحدد'][i]||'',(ss[i]||{}).name||'']); sheets.push({name:'قوائم مرجعية',headers:['الأقسام','المراحل','الفصول','حالات الاعتماد','المدارس المسجلة'],rows:ref.filter(r=>r.some(Boolean))}); }
+  if(['staff','schools','visits','teachers','approvals','items','plans'].includes(k)){ const ss=schools.slice().sort((a,b)=>sortAr(a.name,b.name)); for(let i=0;i<Math.min(L,2000);i++) ref.push([DEPTS[i]||'',STAGES[i]||'',TERMS[i]||'',['معتمدة','غير معتمدة','لم تحدد'][i]||'',(ss[i]||{}).name||'']); sheets.push({name:'قوائم مرجعية',headers:['الأقسام','المراحل','الفصول','حالات الاعتماد','المدارس المسجلة'],rows:ref.filter(r=>r.some(Boolean))}); }
   if(k==='approvals'){ const {year,term}=apSel(); sheets[0].rows=[]; apScopedSchools().forEach(s=>termItems(year,term).forEach(it=>{ if(itemApplies(it,s)) sheets[0].rows.push([s.name,it.title,AP_LBL[apStatus(it,s)],(apRec(it,s)||{}).notes||'',year,term]); })); if(!sheets[0].rows.length) sheets[0].rows=[im.cols.map(c=>c[3])]; }
   exportXLSX(sheets,`نموذج_استيراد_${im.label.replace(/\s+/g,'_')}.xlsx`); toast('تم تنزيل النموذج');
 };
@@ -2648,7 +2807,7 @@ $('restoreFile').addEventListener('change',async()=>{
     if(!d) throw new Error('الملف ليس نسخة احتياطية من المنصة');
     restoreData=d; const c=(x)=>Array.isArray(x)?x.length:0;
     $('rsInfo').innerHTML=`<p class="hint" style="margin-bottom:10px">نسخة بتاريخ <b>${j.exportedAt?new Date(j.exportedAt).toLocaleString('ar-OM',{dateStyle:'medium',timeStyle:'short'}):'غير معروف'}</b>${j.exportedBy?' · بواسطة '+esc(j.exportedBy):''}</p>
-      <dl class="dl"><dt>المستخدمون</dt><dd>${c(d.staff)}</dd><dt>الزيارات</dt><dd>${c(d.visits)}</dd><dt>المدارس</dt><dd>${c(d.schools)}</dd><dt>المعلمون</dt><dd>${c(d.teachers)}</dd><dt>بنود الاعتماد</dt><dd>${c(d.approvalItems)}</dd><dt>حالات الاعتماد</dt><dd>${c(d.approvals)}</dd><dt>الرسائل</dt><dd>${c(d.messages)}</dd><dt>الإعدادات</dt><dd>${d.settings?'موجودة':'غير موجودة'}</dd></dl>`;
+      <dl class="dl"><dt>المستخدمون</dt><dd>${c(d.staff)}</dd><dt>الزيارات</dt><dd>${c(d.visits)}</dd><dt>المدارس</dt><dd>${c(d.schools)}</dd><dt>المعلمون</dt><dd>${c(d.teachers)}</dd><dt>بنود الاعتماد</dt><dd>${c(d.approvalItems)}</dd><dt>حالات الاعتماد</dt><dd>${c(d.approvals)}</dd><dt>الرسائل</dt><dd>${c(d.messages)}</dd><dt>الخطط الشهرية</dt><dd>${c(d.plans)}</dd><dt>الإعدادات</dt><dd>${d.settings?'موجودة':'غير موجودة'}</dd></dl>`;
     document.querySelector('input[name=rsMode][value=merge]').checked=true; openModal('mRestore');
   }catch(err){ toast('تعذّر قراءة الملف: '+err.message,'bad'); }
 });
@@ -2731,6 +2890,475 @@ const _editStaff=editStaff; editStaff=function(id){ const e=empById(id); if(!can
 
 function followList(){ const all=scopedVisits(); const l=followMode==='open'?all.filter(isOpen):followMode==='overdue'?all.filter(isOverdue):all.filter(v=>v.closedAt); return l.sort((a,b)=>(a.followUpDate||'9').localeCompare(b.followUpDate||'9')); }
 
+
+/* ================= Monthly plans (الخطط الشهرية) ================= */
+Object.assign(IC,{
+  car:'<path d="M5 17h14M6 17v2M18 17v2M3 13l2-6a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 7l2 6v4H3z"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/>'
+});
+const DAYS_AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const MONTHS_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const PL_ST={planned:['مخططة','b-navy'],done:['منفّذة','b-green'],missed:['لم تُنفَّذ','b-red'],postponed:['مؤجلة','b-amber'],cancelled:['ملغاة','b-gray']};
+const TR_ST={pending:['بانتظار الحجز','b-amber'],booked:['تم الحجز','b-green'],unavailable:['تعذّر الحجز','b-red']};
+const PM_ST={none:['لم تُرسل','b-gray'],submitted:['بانتظار الاعتماد','b-violet'],approved:['معتمدة','b-green'],returned:['معادة للتعديل','b-amber']};
+let plans=LS.get('mojaz_plans',[]);
+let planMonths=LS.get('mojaz_planmonths',[]);
+let planCfg=Object.assign({openDay:25,closeDay:7,noticeDays:3,lockApproved:false},LS.get('mojaz_plancfg',{}));
+function prevMonthKey(k){ let y=+k.slice(0,4), m=+k.slice(5,7)-1; if(m<1){m=12;y--;} return `${y}-${String(m).padStart(2,'0')}`; }
+const dd=n=>String(n).padStart(2,'0');
+function plWin(mk){ return {from:`${prevMonthKey(mk)}-${dd(planCfg.openDay)}`, to:`${mk}-${dd(planCfg.closeDay)}`}; }
+function plWinOpen(mk){ const w=plWin(mk), td=localToday(); return td>=w.from && td<=w.to; }
+function plWinTxt(mk){ const w=plWin(mk); return `من ${+w.from.slice(8,10)} ${MONTHS_AR[+w.from.slice(5,7)-1]} إلى ${+w.to.slice(8,10)} ${MONTHS_AR[+w.to.slice(5,7)-1]}`; }
+/* the month whose entry window is open today for specialists (end of previous month → closeDay of the month) */
+function plOpenMonth(){ const td=localToday(), cur=monthKey(td), nx=nextMonthKey(cur); if(plWinOpen(nx)) return nx; if(plWinOpen(cur)) return cur; return ''; }
+const planLate=(spec,mk)=>['none','returned'].includes(pmStatus(spec,mk)) && localToday()>plWin(mk).to && pmStatus(spec,mk)!=='returned';
+function plSpecMayEdit(spec,mk){ return pmStatus(spec,mk)==='returned' || plWinOpen(mk); }
+function planPeriodTitle(base,ms,per){ if(!ms||!ms.length) return base; if(ms.length===1) return base+' لشهر '+monthLbl(ms[0]); if(per==='term') return base+' — '+$('prTerm').value+' '+$('prYear').value; if(per==='year') return base+' للعام الدراسي '+$('prYear').value; return base+' للفترة من '+monthLbl(ms[0])+' إلى '+monthLbl(ms[ms.length-1]); }
+let plansRef=null, pmRef=null;
+if(cloudOK){ const root=db.collection('artifacts').doc('mojaz-dashboard'); plansRef=root.collection('plans'); pmRef=root.collection('planMonths'); }
+function savePlansLocal(){ LS.set('mojaz_plans',plans); LS.set('mojaz_planmonths',planMonths); LS.set('mojaz_plancfg',planCfg); }
+
+/* ---- date helpers ---- */
+const dObj = d => new Date(d+'T00:00:00');
+const dayName = d => { const x=dObj(d); return isNaN(x)?'':DAYS_AR[x.getDay()]; };
+const isWeekend = d => { const g=dObj(d).getDay(); return g===5||g===6; };
+const monthKey = d => String(d||'').slice(0,7);
+const monthLbl = k => k ? MONTHS_AR[+k.slice(5,7)-1]+' '+k.slice(0,4) : '';
+const addDays = (d,n) => { const x=dObj(d); x.setDate(x.getDate()+n); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; };
+const localToday = () => { const x=new Date(); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; };
+function yearOfDate(d){ const y=+d.slice(0,4), m=+d.slice(5,7); return m>=8?`${y}/${y+1}`:`${y-1}/${y}`; }
+function termOfDate(d){ const m=+d.slice(5,7); return (m>=8||m===1)?TERMS[0]:TERMS[1]; }
+function monthsOfYear(yr){ const y=+yr.slice(0,4), out=[]; for(let i=0;i<12;i++){ const m=8+i, yy=m>12?y+1:y, mm=m>12?m-12:m; out.push(`${yy}-${String(mm).padStart(2,'0')}`); } return out; }
+function monthsOfTerm(yr,term){ const a=monthsOfYear(yr); return term===TERMS[0]?a.slice(0,6):a.slice(6); }
+function nextMonthKey(k){ let y=+k.slice(0,4), m=+k.slice(5,7)+1; if(m>12){m=1;y++;} return `${y}-${String(m).padStart(2,'0')}`; }
+function planYears(){ const s=new Set([...(academic.years||[]),academic.year,yearOfDate(localToday())]); plans.forEach(p=>p.date&&s.add(yearOfDate(p.date))); return [...s].filter(Boolean).sort(); }
+
+/* ---- scope & permissions ---- */
+function plSeeSpec(id){ if(!me) return false; const sc=myScope(); if(sc==='all') return true; if(sc==='dept') return id===me.id || deptOfSpec(id)===normDept(me.dept); return id===me.id; }
+const plManage = id => isMgr() && plSeeSpec(id);
+function plStaff(){ return employees.filter(e=>e.id!=='admin' && !e.deleted && isActive(e) && plSeeSpec(e.id)).sort((a,b)=>sortAr(a.name,b.name)); }
+const pmId = (s,k) => s+'__'+k;
+const pmRec = (s,k) => planMonths.find(x=>x.id===pmId(s,k));
+const pmStatus = (s,k) => (pmRec(s,k)||{}).status || 'none';
+function plCanEdit(p){ if(!me||!p) return false; if(plManage(p.specId)) return true; if(p.specId!==me.id) return false; if(!plSpecMayEdit(p.specId,monthKey(p.date))) return false; if(planCfg.lockApproved && pmStatus(p.specId,monthKey(p.date))==='approved') return false; return true; }
+function plCanAddFor(specId,mk){ if(plManage(specId)) return true; if(specId!==me.id) return false; if(!plSpecMayEdit(specId,mk)) return false; return !(planCfg.lockApproved && pmStatus(specId,mk)==='approved'); }
+const plScoped = () => plans.filter(p=>plSeeSpec(p.specId));
+const plSpecName = p => { const e=empById(p.specId); return e?e.name:(p.specName||''); };
+const plSpecDept = p => { const e=empById(p.specId); return e?normDept(e.dept):(p.dept||''); };
+
+/* ---- status (auto-linked with recorded visits) ---- */
+let _plVIdx=null, _plVLen=-1;
+function plVisitIdx(){ if(_plVIdx&&_plVLen===visits.length) return _plVIdx; const m=new Map(); visits.forEach(v=>{ const k=visitSpecId(v)+'|'+v.date; if(!m.has(k)) m.set(k,[]); m.get(k).push(v); }); _plVIdx=m; _plVLen=visits.length; return m; }
+function plVisit(p){ const l=plVisitIdx().get(p.specId+'|'+p.date)||[]; return l.find(v=>(p.schoolId&&v.schoolId===p.schoolId)||norm(v.school)===norm(p.school)); }
+function plStatus(p){ if(p.status==='cancelled'||p.status==='postponed') return p.status; if(p.status==='done'||plVisit(p)) return 'done'; if(p.date<localToday()) return 'missed'; return 'planned'; }
+const plTrSt = p => p.transport ? (p.trStatus||'pending') : '';
+
+/* ---- persistence ---- */
+function plPut(p){ const i=plans.findIndex(x=>x.id===p.id); if(i>=0) plans[i]=p; else plans.push(p); savePlansLocal(); return cSet(plansRef,p.id,p); }
+function plDel(id){ plans=plans.filter(x=>x.id!==id); savePlansLocal(); return cDel(plansRef,id); }
+function pmWrite(s,k,patch){ const id=pmId(s,k); let r=pmRec(s,k); if(!r){ r={id,specId:s,month:k,history:[]}; planMonths.push(r); }
+  const now=new Date().toISOString(); Object.assign(r,patch,{updatedAt:now}); r.history=[...(r.history||[]),{status:r.status,by:me.id,byName:dispName(me),at:now,note:patch.comment||''}].slice(-20);
+  savePlansLocal(); cSet(pmRef,id,r); return r; }
+/* a specialist's change after sending/approval puts the plan back for review once */
+function plTouchAfterSend(specId,mk,what){
+  if(!me||specId!==me.id||isMgr()) return;
+  const st=pmStatus(specId,mk);
+  if(st==='approved'){ pmWrite(specId,mk,{status:'submitted',modified:true,submittedAt:new Date().toISOString(),comment:''}); notify('admins',`تعديل على خطة معتمدة — ${monthLbl(mk)}`,`عدّل ${dispName(me)} خطته المعتمدة لشهر ${monthLbl(mk)} (${what}). الخطة بانتظار إعادة الاعتماد.`,{dept:normDept(me.dept),link:'plans'}); }
+}
+function plTransportAlert(p,old){
+  if(!p.transport||isMgr()&&p.specId!==me.id) return;
+  const changed=!old||!old.transport||old.date!==p.date||old.school!==p.school;
+  if(!changed) return; const lim=addDays(localToday(),+planCfg.noticeDays||0);
+  const st=pmStatus(p.specId,monthKey(p.date)); const urgent=p.date<=lim;
+  if(urgent||st!=='none') notify('admins',urgent?'طلب نقل عاجل':'طلب نقل جديد',`${plSpecName(p)} يطلب وسيلة نقل يوم ${dayName(p.date)} ${fmtDate(p.date)} إلى ${p.school}.${p.notes?'\nملاحظات: '+p.notes:''}`,{dept:plSpecDept(p),level:urgent?'urgent':undefined,link:'plans'});
+}
+
+/* ---- page state ---- */
+let plPage=1, plSel=new Set(); const PLPER=60;
+function fillPlanFilters(){
+  if(!me) return;
+  const yrs=planYears(); setOptions('plYear',yrs.map(y=>opt(y,'العام الدراسي '+y)).join(''));
+  if(!$('plYear').dataset.init){ const om=(!isMgr()&&plOpenMonth())||monthKey(localToday()); const y=yearOfDate(om+'-01'); if(!yrs.includes(y)){ yrs.push(y); yrs.sort(); setOptions('plYear',yrs.map(x=>opt(x,'العام الدراسي '+x)).join('')); } $('plYear').value=y; $('plYear').dataset.init=1; }
+  const ms=monthsOfYear($('plYear').value||academic.year);
+  setOptions('plMonth','<option value="">كل أشهر العام</option>'+ms.map(k=>opt(k,monthLbl(k))).join(''));
+  if(!$('plMonth').dataset.init){ const cur=(!isMgr()&&plOpenMonth())||monthKey(localToday()); $('plMonth').value=ms.includes(cur)?cur:''; $('plMonth').dataset.init=1; }
+  const all=myScope()==='all';
+  setOptions('plDept',(all?'<option value="">جميع الأقسام</option>':'')+DEPTS.filter(d=>all||d===normDept(me.dept)).map(d=>opt(d,DEPT_SHORT(d))).join(''));
+  const st=plStaff().filter(e=>!$('plDept').value||normDept(e.dept)===$('plDept').value);
+  setOptions('plSpec','<option value="">جميع الأخصائيين</option>'+st.map(e=>opt(e.id,e.name)).join(''));
+}
+function plFiltered(){
+  const yr=$('plYear').value, mk=$('plMonth').value, dp=$('plDept').value, sp=$('plSpec').value, tr=$('plTr').value, ps=$('plSt').value, q=norm($('plSearch').value);
+  const ms=new Set(monthsOfYear(yr||academic.year));
+  return plScoped().filter(p=>{
+    const k=monthKey(p.date); if(mk?k!==mk:!ms.has(k)) return false;
+    if(isMgr()){ if(dp&&plSpecDept(p)!==dp) return false; if(sp&&p.specId!==sp) return false; }
+    if(tr==='yes'&&!p.transport) return false; if(tr==='no'&&p.transport) return false;
+    if(['pending','booked','unavailable'].includes(tr)&&plTrSt(p)!==tr) return false;
+    if(ps&&plStatus(p)!==ps) return false;
+    if(q&&!norm(p.school+' '+plSpecName(p)+' '+(p.notes||'')).includes(q)) return false;
+    return true;
+  }).sort((a,b)=>a.date.localeCompare(b.date)||sortAr(plSpecName(a),plSpecName(b))||sortAr(a.school,b.school));
+}
+function trCell(p){
+  if(!p.transport) return `<span class="tr-no">✕ لا</span>`;
+  const t=TR_ST[plTrSt(p)]; return `<span class="tr-yes">✓ نعم</span><br><span class="badge ${t[1]}" style="margin-top:4px">${t[0]}</span>${p.trNote?`<span class="sub">${esc(p.trNote)}</span>`:''}`;
+}
+function renderPlans(){
+  if(!me||!$('page-plans')) return;
+  fillPlanFilters();
+  const list=plFiltered(), mk=$('plMonth').value, td=localToday();
+  const pages=Math.max(1,Math.ceil(list.length/PLPER)); if(plPage>pages) plPage=pages; const sl=list.slice((plPage-1)*PLPER,plPage*PLPER);
+  $('plCountB').textContent=list.length;
+  $('plTitle').textContent='خطة زيارات المدارس بالمحافظة'+(mk?' لشهر '+monthLbl(mk):' للعام الدراسي '+$('plYear').value);
+  const anyEdit=list.some(plCanEdit);
+  $('plAll').closest('th').classList.toggle('hidden',!anyEdit);
+  $('plBody').innerHTML = sl.length ? sl.map(p=>{ const st=plStatus(p), ed=plCanEdit(p), s=PL_ST[st]; const v=plVisit(p);
+    return `<tr class="${p.date===td?'pl-today':(p.date<td?'pl-past':'')}">
+      ${anyEdit?`<td class="no-print sel-col">${ed?`<input type="checkbox" class="plChk" value="${esc(p.id)}"${plSel.has(p.id)?' checked':''}>`:''}</td>`:''}
+      <td class="pl-day">${esc(dayName(p.date))}${isWeekend(p.date)?'<span class="pl-wk">عطلة</span>':''}</td>
+      <td style="white-space:nowrap">${fmtDate(p.date)}</td>
+      <td><b>${esc(plSpecName(p))}</b>${isMgr()?`<span class="sub">${esc(DEPT_SHORT(plSpecDept(p)))}</span>`:''}</td>
+      <td><b>${esc(p.school)}</b>${p.purpose?`<span class="sub">${esc(p.purpose)}</span>`:''}</td>
+      <td>${trCell(p)}</td>
+      <td><div class="pl-note">${p.notes?esc(p.notes):'<span class="hint">—</span>'}</div></td>
+      <td><span class="badge ${s[1]}">${s[0]}</span>${v?'<span class="sub">زيارة مسجلة</span>':''}</td>
+      <td class="no-print"><div class="actions">
+        ${p.specId===me.id&&!v&&(st==='planned'||st==='missed')&&can('addVisit')?`<button class="icon-btn" title="تسجيل الزيارة" onclick="plToVisit('${esc(p.id)}')">${icon('filePlus')}</button>`:''}
+        ${plManage(p.specId)&&p.transport?`<button class="icon-btn" title="حجز النقل" onclick="openPlanTr(['${esc(p.id)}'])">${icon('car')}</button>`:''}
+        ${ed?`<button class="icon-btn" title="تعديل" onclick="openPlan('${esc(p.id)}')">${icon('edit')}</button><button class="icon-btn del" title="حذف" onclick="delPlan('${esc(p.id)}')">${icon('trash')}</button>`:''}
+        ${isMgr()&&p.specId!==me.id?`<button class="icon-btn" title="مراسلة الأخصائي" onclick="openCompose('${esc(p.specId)}','بخصوص خطة ${esc(monthLbl(monthKey(p.date)))} — ${esc(p.school)}')">${icon('mail')}</button>`:''}
+      </div></td></tr>`; }).join('')
+    : `<tr><td colspan="9">${emptyHTML(plScoped().length?'لا توجد زيارات مطابقة للفلاتر المحددة':(isMgr()?'لم يُدخل الأخصائيون خططهم بعد':'لم تُضف أي زيارة إلى خطتك بعد. اضغط "إضافة زيارة للخطة"'),'calendar')}</td></tr>`;
+  pagerInfo('plInfo',plPage,PLPER,list.length); $('plPrev').disabled=plPage<=1; $('plNext').disabled=plPage>=pages;
+  $('plAll').checked=sl.length>0&&sl.filter(plCanEdit).every(p=>plSel.has(p.id));
+  renderPlBulk(); renderPlKpis(list); renderPlMine(); renderPlMonths(); renderPlAlerts();
+}
+function renderPlKpis(list){
+  const n=list.length, done=list.filter(p=>plStatus(p)==='done').length, due=list.filter(p=>['done','missed'].includes(plStatus(p))).length;
+  const tr=list.filter(p=>p.transport), pend=tr.filter(p=>plTrSt(p)==='pending'), bk=tr.filter(p=>plTrSt(p)==='booked');
+  const upcoming=list.filter(p=>p.date>=localToday()&&plStatus(p)==='planned').length;
+  let h=kpiHTML('c-navy','calendar','الزيارات المخططة',n,`${upcoming} زيارة قادمة`)
+    +kpiHTML('c-green','checkCircle','نسبة التنفيذ',due?Math.round(done/due*100)+'%':'—',`${done} منفّذة من ${due} حلّ موعدها`,due?done/due*100:0)
+    +kpiHTML('c-teal','car','طلبات النقل',tr.length,`${bk.length} تم حجزها`)
+    +kpiHTML('c-amber','hourglass','بانتظار حجز النقل',pend.length,pend.length?'<span class="overdue">تحتاج إلى حجز</span>':'لا توجد طلبات معلقة');
+  if(isMgr()&&$('plMonth').value){ const mk=$('plMonth').value; const sts=plMonthSpecs().map(e=>pmStatus(e.id,mk)); h+=kpiHTML('c-violet','stamp','خطط بانتظار الاعتماد',sts.filter(s=>s==='submitted').length,`${sts.filter(s=>s==='approved').length} معتمدة · ${sts.filter(s=>s==='none').length} لم تُرسل`); }
+  $('plKpis').innerHTML=h;
+}
+function plMonthSpecs(){ const dp=$('plDept').value, sp=$('plSpec').value; return plStaff().filter(e=>permOf(e)!=='admin'&&(!dp||normDept(e.dept)===dp)&&(!sp||e.id===sp)); }
+function renderPlMine(){
+  const card=$('plMyCard'); const show=me&&me.id!=='admin'&&(!isMgr()||plans.some(p=>p.specId===me.id)||myPerm()==='head');
+  card.classList.toggle('hidden',!show); if(!show) return;
+  const mk=$('plMonth').value||monthKey(localToday()); const mine=plans.filter(p=>p.specId===me.id&&monthKey(p.date)===mk);
+  const r=pmRec(me.id,mk)||{}; const st=r.status||'none'; const s=PM_ST[st];
+  const canSend=mine.length&&(st==='none'||st==='returned');
+  const op=plWinOpen(mk); const dl=`فترة الإدخال ${plWinTxt(mk)} — ${op?'<b style="color:var(--green)">الإدخال متاح الآن</b>':(st==='returned'?'<b style="color:var(--amber)">مفتوحة لك للتعديل بعد الإعادة</b>':(localToday()<plWin(mk).from?'لم تبدأ فترة الإدخال بعد':'<b style="color:var(--red)">أُغلق الإدخال — يُعدّلها رئيس القسم أو مسؤول النظام فقط</b>'))}${planLate(me.id,mk)?' · لم تُرسل في الموعد':''}`;
+  card.innerHTML=`<div class="pl-mine"><div class="grow"><h3>خطتي لشهر ${esc(monthLbl(mk))} <span class="badge ${s[1]}">${s[0]}</span>${r.modified&&st==='submitted'?' <span class="chip">معدّلة بعد الاعتماد</span>':''}</h3>
+    <div class="hint">${mine.length} زيارة · ${mine.filter(p=>p.transport).length} تحتاج نقل · ${dl}${planCfg.lockApproved?' · لا يمكن تعديل الخطة بعد اعتمادها':''}</div>
+    ${st==='returned'&&r.comment?`<div class="pl-rev">ملاحظات المراجعة (${esc(r.reviewedByName||'')}): ${esc(r.comment)}</div>`:''}
+    ${st==='approved'&&r.comment?`<div class="hint" style="margin-top:6px">ملاحظة الاعتماد: ${esc(r.comment)}</div>`:''}</div>
+    <div class="filters no-print">${canSend?`<button class="btn btn-primary" onclick="submitPlan('${mk}')">${icon('send')} إرسال الخطة للاعتماد</button>`:''}${st==='submitted'?`<span class="hint">أُرسلت ${r.submittedAt?timeAgo(r.submittedAt):''}</span>`:''}
+    <button class="btn btn-ghost btn-sm" onclick="openCompose('admins','بخصوص خطة ${esc(monthLbl(mk))}')">${icon('mail')} مراسلة الإدارة</button></div></div>`;
+}
+function renderPlMonths(){
+  const card=$('plMonthsCard'); const mk=$('plMonth').value; card.classList.toggle('hidden',!isMgr()||!mk); if(!isMgr()||!mk) return;
+  $('plMonthsT').textContent='— '+monthLbl(mk); const specs=plMonthSpecs();
+  const rows=specs.map(e=>{ const l=plans.filter(p=>p.specId===e.id&&monthKey(p.date)===mk); const r=pmRec(e.id,mk)||{}; return {e,l,r,st:r.status||'none'}; })
+    .sort((a,b)=>['submitted','returned','none','approved'].indexOf(a.st)-['submitted','returned','none','approved'].indexOf(b.st)||sortAr(a.e.name,b.e.name));
+  $('plMonthsBody').innerHTML=rows.length?rows.map(({e,l,r,st})=>{ const s=PM_ST[st]; const tr=l.filter(p=>p.transport); const pe=tr.filter(p=>plTrSt(p)==='pending');
+    return `<tr><td><b>${esc(e.name)}</b>${e.id===me.id?' <span class="chip">أنت</span>':''}</td><td>${esc(DEPT_SHORT(e.dept))}</td><td>${l.length}</td><td>${tr.length}</td><td>${pe.length?`<span class="badge b-amber">${pe.length}</span>`:'0'}</td>
+      <td><span class="badge ${s[1]}">${s[0]}</span>${planLate(e.id,mk)?' <span class="badge b-red">متأخرة</span>':''}${r.modified&&st==='submitted'?'<span class="sub">معدّلة بعد الاعتماد</span>':''}${r.submittedAt&&st!=='none'?`<span class="sub">أُرسلت ${timeAgo(r.submittedAt)}</span>`:''}</td>
+      <td class="no-print"><div class="actions">
+        <button class="icon-btn" title="عرض خطته" onclick="plShowSpec('${esc(e.id)}')">${icon('eye')}</button>
+        ${l.length&&st!=='approved'?`<button class="icon-btn" title="اعتماد الخطة" onclick="reviewPlan('${esc(e.id)}','${mk}','approve')">${icon('check')}</button>`:''}
+        ${l.length&&st!=='returned'?`<button class="icon-btn" title="إعادة للتعديل مع ملاحظات" onclick="reviewPlan('${esc(e.id)}','${mk}','return')">${icon('undo')}</button>`:''}
+        ${pe.length?`<button class="icon-btn" title="حجز النقل لطلباته" onclick="openPlanTr(${esc(JSON.stringify(pe.map(p=>p.id)))})">${icon('car')}</button>`:''}
+        ${st==='none'||st==='returned'?`<button class="icon-btn" title="إرسال تذكير" onclick="remindPlan(['${esc(e.id)}'],'${mk}')">${icon('bell')}</button>`:''}
+        ${e.id!==me.id?`<button class="icon-btn" title="مراسلة" onclick="openCompose('${esc(e.id)}','بخصوص خطة ${esc(monthLbl(mk))}')">${icon('mail')}</button>`:''}
+      </div></td></tr>`; }).join(''):`<tr><td colspan="7">${emptyHTML('لا يوجد أخصائيون ضمن نطاقك','users')}</td></tr>`;
+}
+function renderPlAlerts(){
+  const el=$('plAlerts'); let h=''; if(!me){ el.innerHTML=''; return; } const td=localToday();
+  if(isMgr()){ const pend=plScoped().filter(p=>p.transport&&plTrSt(p)==='pending'&&p.date>=td); const soon=pend.filter(p=>p.date<=addDays(td,+planCfg.noticeDays||0));
+    if(soon.length) h+=`<div class="alert-strip as-amber">${icon('car')} ${soon.length} طلب نقل خلال ${planCfg.noticeDays} أيام لم يُحجز بعد<button class="btn btn-sm" onclick="openPlanTr(${esc(JSON.stringify(soon.map(p=>p.id)))})">حجز الآن</button></div>`; }
+  else { const mine=plans.filter(p=>p.specId===me.id); const un=mine.filter(p=>p.transport&&plTrSt(p)==='unavailable'&&p.date>=td);
+    if(un.length) h+=`<div class="alert-strip as-amber">${icon('car')} تعذّر حجز النقل لـ ${un.length} من زياراتك القادمة. راجع الملاحظات أو تواصل مع الإدارة</div>`; }
+  el.innerHTML=h;
+}
+function renderPlBulk(){
+  const bar=$('plBulk'); const ids=[...plSel].filter(id=>{ const p=plans.find(x=>x.id===id); return p&&plCanEdit(p); }); plSel=new Set(ids);
+  bar.classList.toggle('hidden',!ids.length); if(!ids.length) return;
+  const trIds=ids.filter(id=>{ const p=plans.find(x=>x.id===id); return p.transport&&plManage(p.specId); });
+  bar.innerHTML=`<span class="hint"><b>${ids.length}</b> زيارة محددة</span>${trIds.length?`<button class="btn btn-teal btn-sm" onclick="openPlanTr(${esc(JSON.stringify(trIds))})">${icon('car')} حجز النقل (${trIds.length})</button>`:''}<button class="btn btn-danger btn-sm" onclick="delPlans()">${icon('trash')} حذف المحدد</button><button class="btn btn-ghost btn-sm" onclick="plSel.clear();renderPlans()">إلغاء التحديد</button>`;
+}
+function plShowSpec(id){ $('plSpec').value=id; plPage=1; renderPlans(); setTimeout(()=>$('plBody').closest('.card').scrollIntoView({behavior:'smooth'}),60); }
+
+/* ---- add / edit ---- */
+function fillPlanSchools(specId){
+  const e=empById(specId)||me; const sort=l=>l.slice().sort((a,b)=>sortAr(a.name,b.name)); let html=opt('','اختر المدرسة...');
+  const sup=sort(schools.filter(s=>supSpecs(s).includes(e.id))), ap=sort(schools.filter(s=>apSpecs(s).includes(e.id)&&!supSpecs(s).includes(e.id)));
+  if(sup.length) html+=`<optgroup label="مدارس الإشراف والمتابعة الميدانية">${sup.map(s=>opt(s.id,s.name)).join('')}</optgroup>`;
+  if(ap.length) html+=`<optgroup label="مدارس متابعة الاعتماد">${ap.map(s=>opt(s.id,s.name)).join('')}</optgroup>`;
+  if(isMgr()){ const rest=sort(schools.filter(s=>!sup.includes(s)&&!ap.includes(s))); if(rest.length) html+=`<optgroup label="مدارس أخرى">${rest.map(s=>opt(s.id,s.name)).join('')}</optgroup>`; }
+  html+=opt('__other','مدرسة غير مدرجة في القائمة (كتابة يدوية)');
+  $('pSchoolSel').innerHTML=html;
+  $('pSchoolHint').textContent=(sup.length||ap.length)?`${sup.length+ap.length} مدرسة مُسندة${e.id===me.id?' إليك':''}`:'لا توجد مدارس مُسندة. اختر "مدرسة غير مدرجة" لكتابة الاسم يدوياً.';
+}
+function setPlanSchool(p){ const s=(p.schoolId&&schoolById(p.schoolId))||schoolByName(p.school); const has=s&&[...$('pSchoolSel').options].some(o=>o.value===s.id);
+  $('pSchoolSel').value=has?s.id:(p.school?'__other':''); $('pSchool').value=has?'':(p.school||''); $('pSchool').classList.toggle('hidden',$('pSchoolSel').value!=='__other'); }
+function openPlan(id,preset){
+  if(!me) return; const p=id?plans.find(x=>x.id===id):null; if(id&&(!p||!plCanEdit(p))) return toast('لا تملك صلاحية تعديل هذه الزيارة','bad');
+  $('planForm').reset(); $('pId').value=p?p.id:''; $('mPlanT').textContent=p?'تعديل زيارة في الخطة':'إضافة زيارة للخطة';
+  const mgr=isMgr(); $('pSpecF').classList.toggle('hidden',!mgr);
+  if(mgr) $('pSpec').innerHTML=plStaff().filter(e=>permOf(e)!=='admin').map(e=>opt(e.id,e.name+' — '+DEPT_SHORT(e.dept))).join('');
+  const spec=p?p.specId:(preset&&preset.specId)||(mgr?($('plSpec').value||(myPerm()==='head'?me.id:($('pSpec').options[0]||{}).value)):me.id);
+  if(mgr) $('pSpec').value=spec;
+  $('pPurpose').innerHTML=opt('','— اختياري —')+VISIT_TYPES.map(t=>opt(t)).join('');
+  fillPlanSchools(spec);
+  const mk=$('plMonth').value; const defDate=(preset&&preset.date)||(mk&&mk!==monthKey(localToday())?mk+'-01':localToday());
+  $('pDate').value=p?p.date:defDate; $('pPurpose').value=p?(p.purpose||''):'';
+  setPlanSchool(p||{school:''}); $('pNotes').value=p?(p.notes||''):'';
+  document.querySelector(`input[name=pTr][value=${p&&p.transport?'yes':'no'}]`).checked=true;
+  $('pStatusF').classList.toggle('hidden',!p); document.querySelector(`input[name=pSt][value=${p&&['done','postponed','cancelled'].includes(p.status)?p.status:'planned'}]`).checked=true;
+  $('pTrSt').value=p?(p.trStatus||'pending'):'pending'; $('pTrNote').value=p?(p.trNote||''):'';
+  $('pSaveMore').classList.toggle('hidden',!!p);
+  planFormHints(); openModal('mPlan');
+}
+function planFormHints(){
+  const d=$('pDate').value, spec=isMgr()?$('pSpec').value:me.id, tr=document.querySelector('input[name=pTr]:checked').value==='yes';
+  $('pDayHint').textContent=d?('اليوم: '+dayName(d)):'';
+  $('pTrBox').classList.toggle('hidden',!(isMgr()&&tr&&plManage(spec)));
+  const w=[]; const id=$('pId').value;
+  if(d&&isWeekend(d)) w.push(`التاريخ يوافق يوم ${dayName(d)} (عطلة نهاية الأسبوع)`);
+  if(d&&!id&&d<localToday()) w.push('التاريخ في الماضي');
+  const same=d?plans.filter(p=>p.specId===spec&&p.date===d&&p.id!==id):[]; if(same.length) w.push(`لديك في هذا اليوم ${same.length===1?'زيارة أخرى':same.length+' زيارات أخرى'}: ${same.map(p=>p.school).join('، ')}`);
+  if(d&&tr&&d<=addDays(localToday(),+planCfg.noticeDays||0)&&d>=localToday()) w.push(`طلب النقل قبل أقل من ${planCfg.noticeDays} أيام من الموعد — سيصل كتنبيه عاجل للإدارة وقد يتعذّر الحجز`);
+  const mk=d&&monthKey(d); if(mk&&spec===me.id&&!plManage(spec)&&!plSpecMayEdit(spec,mk)) w.push(`إدخال خطة شهر ${monthLbl(mk)} ${localToday()<plWin(mk).from?'لم يبدأ بعد':'مغلق'} — فترة الإدخال ${plWinTxt(mk)}. بعد الإغلاق يُدخل رئيس القسم أو مسؤول النظام فقط`);
+  if(mk&&!isMgr()&&planCfg.lockApproved&&pmStatus(spec,mk)==='approved') w.push('خطة هذا الشهر معتمدة ولا يمكن الإضافة إليها. تواصل مع رئيس القسم');
+  else if(mk&&!isMgr()&&pmStatus(spec,mk)==='approved') w.push('خطة هذا الشهر معتمدة؛ أي إضافة أو تعديل سيعيدها للاعتماد');
+  $('pWarn').innerHTML=w.map(x=>icon('alert')+' '+esc(x)).join('<br>'); $('pWarn').classList.toggle('hidden',!w.length);
+}
+['pDate','pSpec'].forEach(id=>$(id).addEventListener('change',()=>{ if(id==='pSpec'){ const cur={school:$('pSchoolSel').value==='__other'?$('pSchool').value:((schoolById($('pSchoolSel').value)||{}).name||'')}; fillPlanSchools($('pSpec').value); setPlanSchool(cur); } planFormHints(); }));
+document.querySelectorAll('input[name=pTr]').forEach(r=>r.addEventListener('change',planFormHints));
+$('pSchoolSel').addEventListener('change',()=>{ const o=$('pSchoolSel').value==='__other'; $('pSchool').classList.toggle('hidden',!o); if(o) $('pSchool').focus(); });
+let plSaveMore=false;
+$('pSaveMore').onclick=()=>{ plSaveMore=true; $('planForm').requestSubmit(); };
+$('planForm').addEventListener('submit',e=>{
+  e.preventDefault(); const more=plSaveMore; plSaveMore=false;
+  const id=$('pId').value, old=id?plans.find(x=>x.id===id):null; const spec=isMgr()?$('pSpec').value:me.id;
+  const date=$('pDate').value; if(!date) return toast('اختر التاريخ','bad'); if(!spec) return toast('اختر الأخصائي','bad');
+  const sv=$('pSchoolSel').value; const sObj=sv&&sv!=='__other'?schoolById(sv):null; const school=sObj?sObj.name:$('pSchool').value.trim();
+  if(!school) return toast('اختر المدرسة','bad');
+  if(!plSeeSpec(spec)) return toast('الأخصائي خارج نطاق صلاحيتك','bad');
+  if(old?!plCanEdit(old):!plCanAddFor(spec,monthKey(date))) { const m2=monthKey(old?old.date:date); return toast(!plSpecMayEdit(spec,m2)&&!plManage(spec)?`إدخال خطة شهر ${monthLbl(m2)} ${localToday()<plWin(m2).from?'لم يبدأ بعد':'مغلق'} (${plWinTxt(m2)}). تواصل مع رئيس القسم`:'خطة هذا الشهر معتمدة ولا يمكن تعديلها. تواصل مع رئيس القسم','bad'); }
+  if(plans.some(p=>p.id!==id&&p.specId===spec&&p.date===date&&norm(p.school)===norm(school))) return toast('هذه الزيارة موجودة في الخطة بالتاريخ نفسه','bad');
+  const transport=document.querySelector('input[name=pTr]:checked').value==='yes'; const now=new Date().toISOString(); const e2=empById(spec)||{};
+  const p={...(old||{}),id:id||uid(),specId:spec,specName:e2.name||'',dept:normDept(e2.dept),date,schoolId:sObj?sObj.id:'',school,purpose:$('pPurpose').value,transport,notes:$('pNotes').value.trim(),
+    status:old?document.querySelector('input[name=pSt]:checked').value:'planned',year:yearOfDate(date),term:termOfDate(date),updatedAt:now,updatedBy:me.id};
+  if(!old){ p.createdAt=now; p.createdBy=me.id; }
+  if(!transport){ p.trStatus=''; p.trNote=''; }
+  else if(isMgr()&&plManage(spec)){ const ns=$('pTrSt').value, nn=$('pTrNote').value.trim(); if(ns!==(old&&old.trStatus)||nn!==((old&&old.trNote)||'')){ p.trStatus=ns; p.trNote=nn; p.trBy=me.id; p.trByName=dispName(me); p.trAt=now; } }
+  else if(!old||!old.transport||old.date!==date||old.school!==school){ p.trStatus='pending'; p.trNote=''; }
+  if(old&&old.date!==date) { p.status=p.status==='postponed'?'planned':p.status; }
+  plPut(p);
+  const mk=monthKey(date);
+  if(spec===me.id){ plTouchAfterSend(spec,mk,old?'تعديل زيارة '+school:'إضافة زيارة إلى '+school); if(old&&monthKey(old.date)!==mk) plTouchAfterSend(spec,monthKey(old.date),'نقل زيارة إلى شهر آخر'); plTransportAlert(p,old); }
+  else { const trCh=old&&p.trStatus!==old.trStatus&&p.transport;
+    notify(spec,old?'تعديل على خطتك الشهرية':'إضافة زيارة إلى خطتك الشهرية',`${old?'عدّل':'أضاف'} ${dispName(me)} زيارة ${dayName(date)} ${fmtDate(date)} إلى ${school} في خطة ${monthLbl(mk)}.${trCh?'\nحالة النقل: '+TR_ST[p.trStatus][0]+(p.trNote?' — '+p.trNote:''):''}`,{link:'plans'}); }
+  toast(old?'تم تحديث الزيارة في الخطة':'تمت إضافة الزيارة إلى الخطة'); renderPlans(); refreshPlanBadge();
+  if(more){ openPlan('',{specId:spec,date:addDays(date,1)}); } else closeModal('mPlan');
+});
+function delPlan(id){ const p=plans.find(x=>x.id===id); if(!p||!plCanEdit(p)) return;
+  confirmBox('حذف زيارة من الخطة',`حذف زيارة ${dayName(p.date)} ${fmtDate(p.date)} إلى ${p.school} من خطة ${plSpecName(p)}؟`,()=>{ plDel(id); plSel.delete(id); afterPlanDelete([p]); toast('تم حذف الزيارة من الخطة'); renderPlans(); refreshPlanBadge(); },'حذف'); }
+function delPlans(){ const l=[...plSel].map(id=>plans.find(x=>x.id===id)).filter(p=>p&&plCanEdit(p)); if(!l.length) return;
+  confirmBox('حذف الزيارات المحددة',`سيتم حذف ${l.length} زيارة من الخطط. متابعة؟`,()=>{ plans=plans.filter(p=>!l.includes(p)); savePlansLocal(); batchWrite(l.map(p=>({ref:plansRef,id:p.id,del:true}))); plSel.clear(); afterPlanDelete(l); toast(`تم حذف ${l.length} زيارة`); renderPlans(); refreshPlanBadge(); },'حذف'); }
+function afterPlanDelete(list){
+  const by={}; list.forEach(p=>{ (by[p.specId]=by[p.specId]||[]).push(p); });
+  Object.entries(by).forEach(([spec,l])=>{ if(spec===me.id){ [...new Set(l.map(p=>monthKey(p.date)))].forEach(mk=>plTouchAfterSend(spec,mk,'حذف '+l.length+' زيارة'));
+      const tr=l.filter(p=>p.transport&&plTrSt(p)==='booked'&&p.date>=localToday()); if(tr.length) notify('admins','إلغاء زيارات محجوز لها نقل',`حذف ${dispName(me)} ${tr.length} زيارة كان النقل محجوزاً لها:\n${tr.map(p=>dayName(p.date)+' '+fmtDate(p.date)+' — '+p.school).join('\n')}`,{dept:normDept(me.dept),level:'urgent',link:'plans'}); }
+    else notify(spec,'حذف زيارات من خطتك الشهرية',`حذف ${dispName(me)} من خطتك:\n${l.map(p=>dayName(p.date)+' '+fmtDate(p.date)+' — '+p.school).join('\n')}`,{link:'plans'}); });
+}
+function plToVisit(id){ const p=plans.find(x=>x.id===id); if(!p) return; go('add');
+  setTimeout(()=>{ $('vDate').value=p.date; $('vSchool').value=p.school; fillVisitSchools(); if(typeof fillTeacherList==='function') fillTeacherList(); if(p.purpose&&[...$('vType').options].some(o=>o.value===p.purpose)) $('vType').value=p.purpose; toast('تم تعبئة التاريخ والمدرسة من الخطة'); },120); }
+
+/* ---- transport booking ---- */
+let ptIds=[];
+function openPlanTr(ids){ ptIds=(ids||[]).filter(id=>{ const p=plans.find(x=>x.id===id); return p&&p.transport&&plManage(p.specId); }); if(!ptIds.length) return toast('لا توجد طلبات نقل ضمن صلاحيتك','bad');
+  const l=ptIds.map(id=>plans.find(x=>x.id===id)); $('planTrForm').reset(); $('ptNotify').checked=true;
+  $('ptInfo').innerHTML=l.length===1?`${esc(plSpecName(l[0]))} · ${esc(dayName(l[0].date))} ${fmtDate(l[0].date)} · ${esc(l[0].school)}`:`${l.length} طلب نقل لـ ${new Set(l.map(p=>p.specId)).size} أخصائي، من ${fmtDate(l[0].date)} إلى ${fmtDate(l[l.length-1].date)}`;
+  if(l.length===1){ $('ptNote').value=l[0].trNote||''; const r=document.querySelector(`input[name=ptSt][value=${l[0].trStatus==='booked'?'booked':l[0].trStatus==='unavailable'?'unavailable':'booked'}]`); if(r) r.checked=true; }
+  openModal('mPlanTr'); }
+$('planTrForm').addEventListener('submit',e=>{ e.preventDefault(); const st=document.querySelector('input[name=ptSt]:checked').value, note=$('ptNote').value.trim(), now=new Date().toISOString();
+  const l=ptIds.map(id=>plans.find(x=>x.id===id)).filter(Boolean); const ops=[];
+  l.forEach(p=>{ Object.assign(p,{trStatus:st,trNote:note,trBy:me.id,trByName:dispName(me),trAt:now,updatedAt:now}); ops.push({ref:plansRef,id:p.id,data:p}); });
+  savePlansLocal(); batchWrite(ops);
+  if($('ptNotify').checked&&st!=='pending'){ const by={}; l.forEach(p=>(by[p.specId]=by[p.specId]||[]).push(p));
+    Object.entries(by).forEach(([spec,ps])=>notify(spec,st==='booked'?'تم حجز وسيلة النقل':'تعذّر حجز وسيلة النقل',`${st==='booked'?'تم حجز النقل':'تعذّر حجز النقل'} لزياراتك:\n${ps.map(p=>dayName(p.date)+' '+fmtDate(p.date)+' — '+p.school).join('\n')}${note?'\n\nالتفاصيل: '+note:''}`,{link:'plans',level:st==='unavailable'?'urgent':undefined})); }
+  closeModal('mPlanTr'); plSel.clear(); toast(`تم تحديث حالة النقل لـ ${l.length} زيارة`); renderPlans(); refreshPlanBadge(); if($('page-reports').classList.contains('active')) renderPlanRep(); });
+
+/* ---- submit / review / remind ---- */
+function submitPlan(mk){ const l=plans.filter(p=>p.specId===me.id&&monthKey(p.date)===mk); if(!l.length) return toast('أضف زيارات إلى الخطة أولاً','bad');
+  confirmBox('إرسال الخطة للاعتماد',`سيتم إرسال خطة ${monthLbl(mk)} (${l.length} زيارة، منها ${l.filter(p=>p.transport).length} تحتاج نقل) إلى رئيس القسم ومسؤول النظام. متابعة؟`,()=>{
+    pmWrite(me.id,mk,{status:'submitted',submittedAt:new Date().toISOString(),modified:false,comment:''});
+    notify('admins',`خطة شهرية بانتظار الاعتماد — ${monthLbl(mk)}`,`أرسل ${dispName(me)} خطة زياراته لشهر ${monthLbl(mk)}: ${l.length} زيارة، منها ${l.filter(p=>p.transport).length} تحتاج وسيلة نقل.`,{dept:normDept(me.dept),link:'plans'});
+    toast('تم إرسال الخطة للاعتماد ✓'); renderPlans(); },'إرسال'); }
+let prvCtx=null;
+function reviewPlan(spec,mk,action){ const e=empById(spec); if(!plManage(spec)) return; prvCtx={spec,mk,action};
+  $('prvT').textContent=action==='approve'?'اعتماد الخطة الشهرية':'إعادة الخطة للتعديل'; $('prvLbl').textContent=action==='approve'?'ملاحظة مع الاعتماد (اختياري)':'سبب الإعادة والملاحظات المطلوبة *';
+  $('prvInfo').textContent=`${e?e.name:''} · ${monthLbl(mk)} · ${plans.filter(p=>p.specId===spec&&monthKey(p.date)===mk).length} زيارة`; $('prvNote').value=''; $('prvNote').required=action!=='approve';
+  $('prvOk').innerHTML=action==='approve'?icon('check')+' اعتماد':icon('undo')+' إعادة للتعديل'; openModal('mPlanRev'); setTimeout(()=>$('prvNote').focus(),50); }
+$('planRevForm').addEventListener('submit',e=>{ e.preventDefault(); if(!prvCtx) return; const {spec,mk,action}=prvCtx; const note=$('prvNote').value.trim();
+  const ap=action==='approve'; pmWrite(spec,mk,{status:ap?'approved':'returned',comment:note,reviewedBy:me.id,reviewedByName:dispName(me),reviewedAt:new Date().toISOString(),modified:false});
+  if(spec!==me.id) notify(spec,ap?`اعتماد خطتك لشهر ${monthLbl(mk)}`:`إعادة خطتك لشهر ${monthLbl(mk)} للتعديل`,ap?`اعتمد ${dispName(me)} خطة زياراتك لشهر ${monthLbl(mk)}.${note?'\nملاحظة: '+note:''}`:`أعاد ${dispName(me)} خطة زياراتك لشهر ${monthLbl(mk)} للتعديل.\nالملاحظات: ${note}\n\nعدّل الخطة ثم أعد إرسالها من نافذة الخطط الشهرية.`,{link:'plans',level:ap?undefined:'urgent'});
+  closeModal('mPlanRev'); toast(ap?'تم اعتماد الخطة':'تمت إعادة الخطة للأخصائي'); renderPlans(); refreshPlanBadge(); });
+function remindPlan(ids,mk){ ids.forEach(id=>notify(id,`تذكير: خطة شهر ${monthLbl(mk)}`,`يرجى إدخال خطة زياراتك لشهر ${monthLbl(mk)} وإرسالها للاعتماد من نافذة "الخطط الشهرية"، مع تحديد الزيارات التي تحتاج إلى وسيلة نقل. فترة الإدخال ${plWinTxt(mk)}، ويُغلق الإدخال بعدها.`,{link:'plans'})); toast(`تم إرسال التذكير إلى ${ids.length} أخصائي`); }
+$('plRemindAll').onclick=()=>{ const mk=$('plMonth').value; if(!mk) return; const ids=plMonthSpecs().filter(e=>e.id!==me.id&&['none','returned'].includes(pmStatus(e.id,mk))).map(e=>e.id); if(!ids.length) return toast('جميع الأخصائيين أرسلوا خططهم'); confirmBox('إرسال تذكير',`إرسال تذكير إلى ${ids.length} أخصائي لم يرسل خطة ${monthLbl(mk)}؟`,()=>remindPlan(ids,mk),'إرسال'); };
+$('plApproveAll').onclick=()=>{ const mk=$('plMonth').value; if(!mk) return; const l=plMonthSpecs().filter(e=>pmStatus(e.id,mk)==='submitted'); if(!l.length) return toast('لا توجد خطط مرسلة بانتظار الاعتماد');
+  confirmBox('اعتماد الخطط المرسلة',`اعتماد خطط ${l.length} أخصائي لشهر ${monthLbl(mk)}؟`,()=>{ l.forEach(e=>{ pmWrite(e.id,mk,{status:'approved',comment:'',reviewedBy:me.id,reviewedByName:dispName(me),reviewedAt:new Date().toISOString(),modified:false}); if(e.id!==me.id) notify(e.id,`اعتماد خطتك لشهر ${monthLbl(mk)}`,`اعتمد ${dispName(me)} خطة زياراتك لشهر ${monthLbl(mk)}.`,{link:'plans'}); }); toast(`تم اعتماد ${l.length} خطة`); renderPlans(); refreshPlanBadge(); },'اعتماد'); };
+
+/* ---- page events ---- */
+['plYear','plMonth','plDept','plSpec','plTr','plSt'].forEach(id=>$(id).addEventListener('change',()=>{ if(id==='plYear'){ $('plMonth').value=''; } plPage=1; plSel.clear(); renderPlans(); }));
+$('plSearch').addEventListener('input',()=>{ plPage=1; renderPlans(); });
+$('plReset').onclick=()=>{ ['plTr','plSt','plSearch','plSpec'].forEach(id=>$(id).value=''); if(myScope()==='all') $('plDept').value=''; $('plMonth').value=monthsOfYear($('plYear').value).includes(monthKey(localToday()))?monthKey(localToday()):''; plPage=1; renderPlans(); };
+$('plPrev').onclick=()=>{ plPage--; renderPlans(); }; $('plNext').onclick=()=>{ plPage++; renderPlans(); };
+$('plAddBtn').onclick=()=>openPlan('');
+$('plBody').addEventListener('change',e=>{ const c=e.target.closest('.plChk'); if(!c) return; c.checked?plSel.add(c.value):plSel.delete(c.value); renderPlBulk(); });
+$('plAll').addEventListener('change',()=>{ const l=plFiltered().slice((plPage-1)*PLPER,plPage*PLPER).filter(plCanEdit); l.forEach(p=>$('plAll').checked?plSel.add(p.id):plSel.delete(p.id)); renderPlans(); });
+
+/* ---- badge & dashboard ---- */
+function refreshPlanBadge(){ if(!me||!$('plNavCount')) return; let n=0; const td=localToday();
+  if(isMgr()){ n=planMonths.filter(r=>r.status==='submitted'&&plSeeSpec(r.specId)&&r.specId!==me.id).length + plScoped().filter(p=>p.transport&&plTrSt(p)==='pending'&&p.date>=td&&p.date<=addDays(td,+planCfg.noticeDays||0)).length; }
+  else n=planMonths.filter(r=>r.specId===me.id&&r.status==='returned').length;
+  $('plNavCount').textContent=n; $('plNavCount').classList.toggle('hidden',!n); }
+function planDashAlerts(){
+  if(!me||!$('dashAlerts')) return; const td=localToday(), tm=addDays(td,1); let h='';
+  if(me.id!=='admin'){ const mine=plans.filter(p=>p.specId===me.id&&['planned'].includes(plStatus(p))&&(p.date===td||p.date===tm));
+    mine.forEach(p=>{ h+=`<div class="alert-strip as-violet">${icon('calendar')} لديك زيارة مخططة ${p.date===td?'اليوم':'غداً'} إلى ${esc(p.school)}${p.transport?' · النقل: '+TR_ST[plTrSt(p)][0]+(p.trNote?' ('+esc(p.trNote)+')':''):''}${p.date===td&&can('addVisit')&&!plVisit(p)?`<button class="btn btn-sm" onclick="plToVisit('${esc(p.id)}')">تسجيل الزيارة</button>`:''}</div>`; });
+    const om=plOpenMonth(), cur=monthKey(td);
+    if(om && pmStatus(me.id,om)==='none' && permOf(me)!=='admin')
+      h+=`<div class="alert-strip as-amber">${icon('clock')} إدخال خطة شهر ${monthLbl(om)} متاح الآن (${plWinTxt(om)}). أدخل خطتك وأرسلها قبل إغلاق الإدخال<button class="btn btn-sm" onclick="go('plans');setTimeout(()=>{ $('plYear').value=yearOfDate('${om}-01'); $('plMonth').value=''; renderPlans(); $('plMonth').value='${om}'; renderPlans(); },90)">إدخال الخطة</button></div>`;
+    else if(!om && pmStatus(me.id,cur)==='none' && permOf(me)!=='admin' && localToday()>plWin(cur).to)
+      h+=`<div class="alert-strip as-amber">${icon('lock')} أُغلق إدخال خطة شهر ${monthLbl(cur)} ولم تُرسل خطتك. تواصل مع رئيس القسم لإدخالها</div>`;
+    planMonths.filter(r=>r.specId===me.id&&r.status==='returned').forEach(r=>{ h+=`<div class="alert-strip as-amber">${icon('undo')} أُعيدت خطتك لشهر ${monthLbl(r.month)} للتعديل${r.comment?': '+esc(r.comment):''}<button class="btn btn-sm" onclick="go('plans')">تعديل الخطة</button></div>`; }); }
+  if(isMgr()){ const sub=planMonths.filter(r=>r.status==='submitted'&&plSeeSpec(r.specId)&&r.specId!==me.id).length; if(sub) h+=`<div class="alert-strip as-violet">${icon('calendar')} ${sub} خطة شهرية بانتظار الاعتماد<button class="btn btn-sm" onclick="go('plans')">مراجعتها</button></div>`;
+    const pend=plScoped().filter(p=>p.transport&&plTrSt(p)==='pending'&&p.date>=td).length; if(pend) h+=`<div class="alert-strip as-amber">${icon('car')} ${pend} طلب نقل قادم بانتظار الحجز<button class="btn btn-sm" onclick="go('plans');setTimeout(()=>{ $('plMonth').value=''; $('plTr').value='pending'; renderPlans(); },90)">عرضها</button></div>`; }
+  if(h) $('dashAlerts').insertAdjacentHTML('beforeend',h);
+}
+
+/* ---- settings ---- */
+function fillPlanCfg(){ if(!$('cfDeadline')) return; $('cfOpen').value=planCfg.openDay; $('cfDeadline').value=planCfg.closeDay; $('cfNotice').value=planCfg.noticeDays; $('cfLock').checked=!!planCfg.lockApproved; }
+$('plCfgForm').addEventListener('submit',e=>{ e.preventDefault(); if(!isAdmin()) return; planCfg={openDay:Math.min(28,Math.max(15,+$('cfOpen').value||25)),closeDay:Math.min(28,Math.max(1,+$('cfDeadline').value||7)),noticeDays:Math.min(14,Math.max(0,+$('cfNotice').value||0)),lockApproved:$('cfLock').checked};
+  savePlansLocal(); cSet(settingsRef,'plans',planCfg); toast('تم حفظ إعدادات الخطط الشهرية'); });
+
+/* ---- reports ---- */
+let prKind='group', prView='summary';
+function prMonths(){ const yr=$('prYear').value||academic.year, ms=monthsOfYear(yr), per=$('prPeriod').value;
+  if(per==='month') return [$('prM1').value||ms[0]];
+  if(per==='months'){ let a=ms.indexOf($('prM1').value), b=ms.indexOf($('prM2').value); if(a<0) a=0; if(b<0) b=ms.length-1; if(a>b) [a,b]=[b,a]; return ms.slice(a,b+1); }
+  if(per==='term') return monthsOfTerm(yr,$('prTerm').value||TERMS[0]); return ms; }
+function prPeriodTxt(){ const ms=prMonths(), per=$('prPeriod').value, yr=$('prYear').value;
+  if(per==='month') return 'شهر '+monthLbl(ms[0]); if(per==='months') return `من ${monthLbl(ms[0])} إلى ${monthLbl(ms[ms.length-1])}`; if(per==='term') return `${$('prTerm').value} ${yr}`; return 'العام الدراسي '+yr; }
+function fillPlanRepFilters(){
+  if(!me||!$('prYear')) return; const yrs=planYears();
+  setOptions('prYear',yrs.map(y=>opt(y,'العام الدراسي '+y)).join('')); if(!$('prYear').dataset.init){ $('prYear').value=yrs.includes(yearOfDate(localToday()))?yearOfDate(localToday()):academic.year; $('prYear').dataset.init=1; }
+  const ms=monthsOfYear($('prYear').value); const mo=ms.map(k=>opt(k,monthLbl(k))).join(''); setOptions('prM1',mo); setOptions('prM2',mo);
+  if(!$('prM1').dataset.init){ const c=monthKey(localToday()); if(ms.includes(c)) $('prM1').value=c; $('prM2').value=ms[ms.length-1]; $('prM1').dataset.init=1; }
+  setOptions('prTerm',TERMS.map(t=>opt(t)).join(''));
+  const all=myScope()==='all'; setOptions('prDept',(all?'<option value="">جميع الأقسام</option>':'')+DEPTS.filter(d=>all||d===normDept(me.dept)).map(d=>opt(d,DEPT_SHORT(d))).join(''));
+  setOptions('prSpec',plStaff().filter(e=>permOf(e)!=='admin'&&(!$('prDept').value||normDept(e.dept)===$('prDept').value)).map(e=>opt(e.id,e.name)).join(''));
+  const per=$('prPeriod').value; $('prM1').classList.toggle('hidden',!['month','months'].includes(per)); $('prM2').classList.toggle('hidden',per!=='months'); $('prToLbl').classList.toggle('hidden',per!=='months'); $('prTerm').classList.toggle('hidden',per!=='term');
+  $('prSpec').classList.toggle('hidden',prKind!=='single');
+}
+function prList(){ const ms=new Set(prMonths()), dp=$('prDept').value, sp=prKind==='single'?$('prSpec').value:'', tr=$('prTr').value;
+  return plScoped().filter(p=>ms.has(monthKey(p.date))&&(!dp||plSpecDept(p)===dp)&&(!sp||p.specId===sp)&&(!tr||(tr==='yes'?p.transport:!p.transport)))
+    .sort((a,b)=>a.date.localeCompare(b.date)||sortAr(plSpecName(a),plSpecName(b))); }
+function prTables(){
+  const l=prList(), ms=prMonths(); const single=ms.length===1?ms[0]:'';
+  const specs=prKind==='single'?[empById($('prSpec').value)].filter(Boolean):plStaff().filter(e=>permOf(e)!=='admin'&&(!$('prDept').value||normDept(e.dept)===$('prDept').value));
+  const agg=arr=>{ const st=arr.map(plStatus); const done=st.filter(s=>s==='done').length, missed=st.filter(s=>s==='missed').length; const tr=arr.filter(p=>p.transport);
+    return {n:arr.length,done,missed,pp:st.filter(s=>s==='postponed'||s==='cancelled').length,rate:(done+missed)?Math.round(done/(done+missed)*100):null,tr:tr.length,bk:tr.filter(p=>plTrSt(p)==='booked').length,pe:tr.filter(p=>plTrSt(p)==='pending').length,un:tr.filter(p=>plTrSt(p)==='unavailable').length}; };
+  const sumH=['م','الأخصائي','القسم','الزيارات المخططة','المنفّذة','لم تُنفَّذ','مؤجلة/ملغاة','نسبة التنفيذ','طلبات النقل','تم الحجز','بانتظار الحجز',...(single?['حالة الخطة']:['الخطط المعتمدة'])];
+  const sumR=specs.map(e=>({e,a:agg(l.filter(p=>p.specId===e.id))})).filter(x=>x.a.n||prKind==='single'||single).sort((x,y)=>y.a.n-x.a.n||sortAr(x.e.name,y.e.name))
+    .map((x,i)=>[i+1,x.e.name,DEPT_SHORT(x.e.dept),x.a.n,x.a.done,x.a.missed,x.a.pp,x.a.rate==null?'—':x.a.rate+'%',x.a.tr,x.a.bk,x.a.pe,single?PM_ST[pmStatus(x.e.id,single)][0]:`${ms.filter(k=>pmStatus(x.e.id,k)==='approved').length}/${ms.length}`]);
+  const detH=['اليوم','التاريخ','الاسم','القسم','المدرسة','الولاية','الغرض','يحتاج نقل','حالة الحجز','تفاصيل الحجز','الحالة','ملاحظات'];
+  const wil=p=>((p.schoolId&&schoolById(p.schoolId))||schoolByName(p.school)||{}).wilayat||'';
+  const detR=l.map(p=>[dayName(p.date),p.date,plSpecName(p),DEPT_SHORT(plSpecDept(p)),p.school,wil(p),p.purpose||'',p.transport?'نعم':'لا',p.transport?TR_ST[plTrSt(p)][0]:'',p.trNote||'',PL_ST[plStatus(p)][0],p.notes||'']);
+  const trl=l.filter(p=>p.transport);
+  const trH=['م','اليوم','التاريخ','الاسم','القسم','المدرسة','الولاية','حالة الحجز','تفاصيل الحجز','ملاحظات الأخصائي'];
+  const trR=trl.map((p,i)=>[i+1,dayName(p.date),p.date,plSpecName(p),DEPT_SHORT(plSpecDept(p)),p.school,wil(p),TR_ST[plTrSt(p)][0],p.trNote||'',p.notes||'']);
+  const byDay={}; trl.forEach(p=>{ const k=p.date; (byDay[k]=byDay[k]||[]).push(p); });
+  const dayH=['اليوم','التاريخ','عدد الراغبين في النقل','الولايات','تم الحجز','بانتظار الحجز','تعذّر'];
+  const dayR=Object.keys(byDay).sort().map(k=>{ const a=byDay[k]; const w={}; a.forEach(p=>{ const x=wil(p)||'غير محدد'; w[x]=(w[x]||0)+1; }); return [dayName(k),k,a.length,Object.entries(w).map(([x,n])=>`${x} (${n})`).join('، '),a.filter(p=>plTrSt(p)==='booked').length,a.filter(p=>plTrSt(p)==='pending').length,a.filter(p=>plTrSt(p)==='unavailable').length]; });
+  const monH=['الشهر','الأخصائيون المخططون','الخطط المعتمدة','الزيارات المخططة','المنفّذة','نسبة التنفيذ','طلبات النقل','تم الحجز'];
+  const monR=ms.map(k=>{ const a=l.filter(p=>monthKey(p.date)===k); const g=agg(a); return [monthLbl(k),new Set(a.map(p=>p.specId)).size,specs.filter(e=>pmStatus(e.id,k)==='approved').length,g.n,g.done,g.rate==null?'—':g.rate+'%',g.tr,g.bk]; });
+  return {l,ms,specs,agg:agg(l),sumH,sumR,detH,detR,trH,trR,dayH,dayR,monH,monR};
+}
+function renderPlanRep(){
+  if(!me||!$('prCard')) return; const show=can('reports'); $('prCard').classList.toggle('hidden',!show); if(!show) return;
+  fillPlanRepFilters(); const t=prTables(), a=t.agg;
+  $('prScope').textContent=`${planPeriodTitle('التقرير',prMonths(),$('prPeriod').value)} · ${prKind==='single'?((empById($('prSpec').value)||{}).name||''):($('prDept').value?DEPT_SHORT($('prDept').value):'جميع الأقسام')}`;
+  $('prKpis').innerHTML=kpiHTML('c-navy','calendar','الزيارات المخططة',a.n,`${new Set(t.l.map(p=>p.specId)).size} أخصائي`)+kpiHTML('c-green','checkCircle','نسبة التنفيذ',a.rate==null?'—':a.rate+'%',`${a.done} منفّذة · ${a.missed} لم تُنفَّذ`,a.rate||0)+kpiHTML('c-teal','car','الراغبون في النقل',a.tr,`${a.bk} تم الحجز · ${a.un} تعذّر`)+kpiHTML('c-amber','hourglass','بانتظار الحجز',a.pe,a.pe?'<span class="overdue">تحتاج إلى حجز</span>':'لا توجد طلبات معلقة');
+  const V={summary:[t.sumH,t.sumR],details:[t.detH,t.detR],transport:[t.trH,t.trR],months:[t.monH,t.monR]}[prView];
+  $('prDaily').innerHTML=prView==='transport'&&t.dayR.length?`<div class="section-t">ملخص الراغبين في النقل حسب اليوم</div><div class="pr-daily">${t.dayR.map(r=>`<span class="chip"><b>${esc(r[0])} ${fmtDate(r[1])}</b>: ${r[2]} · ${esc(r[3])}</span>`).join('')}</div>`:'';
+  $('prHead').innerHTML='<tr>'+V[0].map(h=>`<th>${esc(h)}</th>`).join('')+'</tr>';
+  $('prBody').innerHTML=V[1].length?V[1].slice(0,500).map(r=>'<tr>'+r.map((c,i)=>`<td>${V[0][i]==='التاريخ'?fmtDate(c):esc(c)}</td>`).join('')+'</tr>').join('')+(V[1].length>500?`<tr><td colspan="${V[0].length}" class="hint">يُعرض أول 500 سجل — صدّر إلى Excel لعرض الكل (${V[1].length})</td></tr>`:''):`<tr><td colspan="${V[0].length}">${emptyHTML('لا توجد بيانات ضمن الفترة والفلاتر المحددة','calendar')}</td></tr>`;
+}
+$('prKindSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; prKind=b.dataset.k; [...$('prKindSeg').children].forEach(x=>x.classList.toggle('on',x===b)); renderPlanRep(); });
+$('prViewSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; prView=b.dataset.v; [...$('prViewSeg').children].forEach(x=>x.classList.toggle('on',x===b)); renderPlanRep(); });
+['prDept','prSpec','prTr','prPeriod','prYear','prM1','prM2','prTerm'].forEach(id=>$(id).addEventListener('change',()=>{ if(id==='prYear'){ $('prM1').dataset.init=''; } renderPlanRep(); }));
+
+/* ---- exporters & importer ---- */
+EXPORTERS.plans=()=>{ const l=plFiltered(), mk=$('plMonth').value, sp=$('plSpec').value; const spn=!isMgr()?dispName(me):(sp?(empById(sp)||{}).name:'');
+  const sub=[spn||($('plDept').value?DEPT_SHORT($('plDept').value):(isMgr()?'جميع الأخصائيين':'')), l.length+' زيارة'].filter(Boolean).join(' · ');
+  return {title:'خطة زيارات المدارس بالمحافظة'+(mk?' لشهر '+monthLbl(mk):' للعام الدراسي '+$('plYear').value),subtitle:sub,headers:['اليوم','التاريخ','الاسم','المدرسة','يحتاج نقل','ملاحظات'],rows:l.map(p=>[dayName(p.date),fmtDate(p.date),plSpecName(p),p.school,p.transport?'✓ نعم'+(p.trStatus==='booked'?' (محجوز)':p.trStatus==='unavailable'?' (تعذّر)':''):'✕ لا',p.notes||'']),
+    xlsx:[{name:'الخطة الشهرية',headers:['اليوم','التاريخ','الاسم','القسم','المدرسة','الغرض','يحتاج نقل','حالة الحجز','تفاصيل الحجز','الحالة','ملاحظات'],rows:l.map(p=>[dayName(p.date),p.date,plSpecName(p),DEPT_SHORT(plSpecDept(p)),p.school,p.purpose||'',p.transport?'نعم':'لا',p.transport?TR_ST[plTrSt(p)][0]:'',p.trNote||'',PL_ST[plStatus(p)][0],p.notes||''])}],
+    filename:`الخطة_الشهرية_${(mk||$('plYear').value).replace('/','-')}${spn?'_'+firstName(spn):''}`}; };
+EXPORTERS.planrep=()=>{ const t=prTables(); const V={summary:['ملخص الخطط الشهرية للأخصائيين',t.sumH,t.sumR],details:['تفاصيل زيارات الخطط الشهرية',t.detH.filter((h,i)=>![3,5,9].includes(i)),t.detR.map(r=>r.filter((c,i)=>![3,5,9].includes(i)).map((c,i)=>i===1?fmtDate(c):c))],transport:['كشف حجز وسائل النقل',t.trH,t.trR.map(r=>r.map((c,i)=>i===2?fmtDate(c):c))],months:['ملخص الخطط حسب الأشهر',t.monH,t.monR]}[prView];
+  const who=prKind==='single'?((empById($('prSpec').value)||{}).name||''):($('prDept').value?DEPT_SHORT($('prDept').value):'جميع الأقسام');
+  return {title:planPeriodTitle(V[0],prMonths(),$('prPeriod').value),subtitle:who,headers:V[1],rows:V[2],
+    xlsx:[{name:'ملخص الأخصائيين',headers:t.sumH,rows:t.sumR},{name:'تفاصيل الزيارات',headers:t.detH,rows:t.detR},{name:'كشف حجز النقل',headers:t.trH,rows:t.trR},{name:'النقل حسب اليوم',headers:t.dayH,rows:t.dayR},{name:'حسب الشهر',headers:t.monH,rows:t.monR}],
+    filename:`تقرير_الخطط_${prPeriodTxt().replace(/\s+/g,'_').replace(/\//g,'-')}`}; };
+IMPORTERS.plans={label:'الخطط الشهرية',can:()=>!!me&&me.id!=='admin'||isMgr(),
+  cols:[['date','التاريخ',1,'2026-12-06','سنة-شهر-يوم أو يوم/شهر/سنة'],['school','المدرسة',1,'مدرسة النور للتعليم الأساسي','يُفضّل مطابقة اسم المدرسة المسجل'],['spec','الرقم الوظيفي للأخصائي',0,'','اتركه فارغاً لخطتك أنت — مطلوب لرئيس القسم ومسؤول النظام عند إدخال خطط غيرهم'],['tr','يحتاج نقل',0,'نعم','نعم / لا'],['notes','ملاحظات',0,'',''],['purpose','الغرض من الزيارة',0,'زيارة تقويمية',VISIT_TYPES.join(' / ')]],
+  prep(r){ const date=normDate(r.date); if(!date) return 'التاريخ غير صالح'; const sid=toLatinDigits(r.spec||'').trim()||me.id; const e=empById(sid); if(!e||sid==='admin') return 'الرقم الوظيفي للأخصائي غير مسجل';
+    if(!plSeeSpec(sid)||(sid!==me.id&&!plManage(sid))) return 'لا تملك صلاحية إدخال خطة هذا الأخصائي'; if(!plCanAddFor(sid,monthKey(date))) return 'إدخال خطة هذا الشهر مغلق أو الخطة معتمدة';
+    const s=schoolByName(r.school); const school=s?s.name:String(r.school).trim(); const tr=/^(نعم|yes|y|1|✓|√|ن)/i.test(String(r.tr||'').trim());
+    const old=plans.find(p=>p.specId===sid&&p.date===date&&norm(p.school)===norm(school));
+    return {data:{specId:sid,date,school,schoolId:s?s.id:'',transport:tr,notes:String(r.notes||'').trim(),purpose:VISIT_TYPES.find(x=>norm(x)===norm(r.purpose))||''},oldId:old&&old.id,action:old?'update':'new',show:[date,e.name,school,tr?'نعم':'لا']}; },
+  commit(list){ const now=new Date().toISOString(); const touched={}; const ops=list.map(x=>{ const d=x.data, e=empById(d.specId)||{}; const old=plans.find(p=>p.id===x.oldId);
+      const p={...(old||{}),...d,id:old?old.id:uid(),specName:e.name||'',dept:normDept(e.dept),year:yearOfDate(d.date),term:termOfDate(d.date),status:old?old.status:'planned',updatedAt:now,updatedBy:me.id,imported:true};
+      if(!old){ p.createdAt=now; p.createdBy=me.id; } if(p.transport&&(!old||!old.transport)) p.trStatus='pending'; if(!p.transport){ p.trStatus=''; p.trNote=''; }
+      const i=plans.findIndex(y=>y.id===p.id); if(i>=0) plans[i]=p; else plans.push(p); (touched[d.specId]=touched[d.specId]||new Set()).add(monthKey(d.date)); return {ref:plansRef,id:p.id,data:p}; });
+    savePlansLocal();
+    Object.entries(touched).forEach(([spec,mks])=>{ if(spec===me.id) mks.forEach(mk=>plTouchAfterSend(spec,mk,'استيراد من Excel')); else notify(spec,'تحديث خطتك الشهرية',`أدخل ${dispName(me)} زيارات إلى خطتك (${[...mks].map(monthLbl).join('، ')}) عبر الاستيراد من Excel.`,{link:'plans'}); });
+    return plansRef?batchWrite(ops):Promise.resolve(); },
+  show:['التاريخ','الأخصائي','المدرسة','نقل']};
+
+/* ---- listeners & wiring ---- */
+function listenPlans(){ if(!cloudOK) return;
+  plansRef.onSnapshot(snap=>{ const a=[]; snap.forEach(d=>{ const x=d.data(); if(x) a.push({...x,id:d.id}); }); plans=a; savePlansLocal(); refreshPlans(); },()=>{});
+  pmRef.onSnapshot(snap=>{ const a=[]; snap.forEach(d=>{ const x=d.data(); if(x) a.push({...x,id:d.id}); }); planMonths=a; savePlansLocal(); refreshPlans(); },()=>{});
+  settingsRef.doc('plans').onSnapshot(d=>{ const x=d.data(); if(x){ planCfg={...planCfg,...x}; savePlansLocal(); fillPlanCfg(); } },()=>{}); }
+function refreshPlans(){ if(!me) return; refreshPlanBadge();
+  if($('page-plans').classList.contains('active')&&!document.querySelector('.modal.show')) renderPlans();
+  if($('page-reports').classList.contains('active')) renderPlanRep(); }
+PAGES.plans=['الخطط الشهرية','خطط زيارات الأخصائيين للمدارس وحجز وسائل النقل'];
+const _refreshV6P=refreshV6; refreshV6=function(){ _refreshV6P(); refreshPlans(); };
+const _goP=go; go=function(page){ _goP(page); setTimeout(()=>{ if(page==='plans'){ plSel.clear(); renderPlans(); } if(page==='reports') renderPlanRep(); if(page==='settings') fillPlanCfg(); },45); };
+const _renderDashP=renderDash; renderDash=function(){ _renderDashP(); if(!me) return; planDashAlerts();
+  const mk=monthKey(localToday()); const l=plScoped().filter(p=>monthKey(p.date)===mk&&(isMgr()||p.specId===me.id)); if(l.length){ const st=l.map(plStatus); const done=st.filter(s=>s==='done').length, due=st.filter(s=>s==='done'||s==='missed').length;
+    $('kpis').insertAdjacentHTML('beforeend',kpiHTML('c-violet','calendar','خطة '+MONTHS_AR[+mk.slice(5,7)-1],l.length+' زيارة',due?`${done} منفّذة من ${due} حلّ موعدها`:`${l.filter(p=>p.transport).length} تحتاج نقل`,due?done/due*100:null)); } };
+const _applyPermUIP=applyPermUI; applyPermUI=function(){ _applyPermUIP(); if(!me) return; document.querySelectorAll('.pl-mgr').forEach(el=>{ if(el.id==='pTrBox'||el.id==='pSpecF') return; el.classList.toggle('hidden',!isMgr()); }); };
+const _applyRestoreP=applyRestore; applyRestore=function(d,mode){
+  _applyRestoreP(d,mode); const ops=[]; const arr=x=>Array.isArray(x)?x.filter(o=>o&&o.id):[];
+  [[plansRef,arr(d.plans),'plans'],[pmRef,arr(d.planMonths),'planMonths']].forEach(([ref,list,k])=>{ if(!list.length&&mode!=='replace') return; const cur=k==='plans'?plans:planMonths; const ids=new Set(list.map(o=>String(o.id)));
+    list.forEach(o=>ref&&ops.push({ref,id:String(o.id),data:o})); let next;
+    if(mode==='replace'){ cur.filter(o=>!ids.has(String(o.id))).forEach(o=>ref&&ops.push({ref,id:o.id,del:true})); next=list; } else { const m=new Map(cur.map(o=>[String(o.id),o])); list.forEach(o=>m.set(String(o.id),o)); next=[...m.values()]; }
+    if(k==='plans') plans=next; else planMonths=next; });
+  const st=(d.settings||{}).plans; if(st){ planCfg={...planCfg,...st}; ops.push({ref:settingsRef,id:'plans',data:planCfg}); }
+  savePlansLocal(); batchWrite(ops.filter(o=>o.ref)); refreshPlans(); };
+const _backupDataP=backupData; backupData=function(){ const b=_backupDataP(); b.version=7; b.data.plans=plans; b.data.planMonths=planMonths; b.data.settings.plans=planCfg; return b; };
+const _showMsgP=showMsg; showMsg=function(id){ _showMsgP(id); const m=messages.find(x=>x.id===id); if(m&&m.link==='plans') $('mMsgFoot').insertAdjacentHTML('afterbegin',`<button class="btn btn-primary" onclick="closeModal('mMsg');go('plans')">${icon('calendar')} فتح الخطط الشهرية</button>`); };
+
 /* ================= Boot ================= */
 paintIcons();
 applyLogos();
@@ -2738,6 +3366,7 @@ applyName();
 applyTheme(LS.get('mojaz_theme', window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
 listen();
 listenV6();
+listenPlans();
 tryRestoreSession();
 </script>
 </body>
