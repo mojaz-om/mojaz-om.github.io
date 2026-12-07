@@ -183,6 +183,15 @@ td .sub{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .pl-mine h3{margin:0 0 6px;font-size:17px}
 .pl-rev{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--amber-soft);color:#8a5600;font-weight:700;white-space:pre-wrap}
 [data-theme="dark"] .pl-rev{color:#f3c56b}
+.mx-sec{margin-bottom:18px}
+.mx-h{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:8px}.mx-h b{color:var(--navy);font-size:15px}.mx-h span{color:var(--muted);font-size:13px;font-weight:700}
+.mx-t th{background:#c9e3a6;color:#1d2b12;white-space:nowrap}[data-theme="dark"] .mx-t th{background:#3d5a25;color:#eef7e4}
+.mx-t td{font-size:12.5px;min-width:90px}.mx-t td.mx-d{white-space:nowrap;font-weight:800;min-width:0}.mx-t tr.mx-empty td{opacity:.55}
+.mx-print{width:1060px}.mx-ph{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #16306e;padding-bottom:6px;margin-bottom:8px}.mx-ph img{height:50px}.mx-ph .mid{text-align:center}.mx-ph .t1{font-weight:800;font-size:16px;color:#16306e}.mx-ph .t2{font-size:12px;color:#444}
+.mx-psec{margin-bottom:6px}.mx-page+.mx-page{page-break-before:always;break-before:page}.mx-pt{text-align:center;margin:4px 0 6px}.mx-pt .d{font-weight:800;font-size:13.5px}.mx-pt .w{font-weight:800;font-size:13px}
+.mx-pt-t{width:100%;border-collapse:collapse;font-size:10px;table-layout:fixed}.mx-pt-t th,.mx-pt-t td{overflow-wrap:anywhere;word-break:break-word;white-space:normal!important}.mx-pt-t td{line-height:1.3!important}.mx-print .mx-ph img{height:44px}.mx-pt-t th{background:#c9e3a6;color:#111;border:1px solid #333;padding:4px;font-weight:800;text-align:center}.mx-pt-t td{border:1px solid #333;padding:1px 4px;text-align:center;vertical-align:middle;line-height:1.45}.mx-pt-t td.dd{background:#e4f1d2;white-space:nowrap;font-weight:700}
+.mx-t th.mx-g,.mx-pt-t th.mx-g{background:#16306e;color:#fff}.mx-pt-t.mx-dense{font-size:8.5px}.mx-pt-t.mx-dense td{padding:1px 2px}
+.mx-sig{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:12px;font-weight:800;font-size:12.5px;padding:0 40px;page-break-inside:avoid;break-inside:avoid}.mx-sig>div{text-align:center;line-height:1.7}.mx-sig .ln{border-bottom:1px dotted #555;height:26px;width:200px;margin:0 auto}
 .pl-trbox{border:1px dashed var(--line);border-radius:12px;padding:10px 14px;margin-top:6px}
 .pr-daily{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .pr-daily .chip{font-size:12px;padding:4px 10px}
@@ -525,7 +534,7 @@ tr.row-sel td{background:color-mix(in srgb,var(--navy-3) 7%,transparent)}
               <div class="field"><label>تاريخ الزيارة <span class="req">*</span></label><input class="input" type="date" id="vDate" required></div>
               <div class="field"><label>نوع الزيارة <span class="req">*</span></label>
                 <select class="input" id="vType" required>
-                  <option>زيارة تقويمية</option><option>زيارة إشرافية</option><option>زيارة متابعة</option><option>زيارة استطلاعية</option><option>تنفيذ اختبار / تقويم مركزي</option><option>ورشة / لقاء تربوي</option>
+                  <option>زيارة فحص وتدقيق مستمر</option><option>زيارة إشرافية</option><option>زيارة متابعة</option><option>زيارة استطلاعية</option><option>تنفيذ اختبار / تقويم مركزي</option><option>ورشة / لقاء تربوي</option>
                 </select></div>
             </div>
             <div class="section-t">الجهة المزارة</div>
@@ -708,6 +717,7 @@ tr.row-sel td{background:color-mix(in srgb,var(--navy-3) 7%,transparent)}
             <h3><span data-ic="calendar"></span> <span id="plTitle">خطة زيارات المدارس بالمحافظة</span> <span class="badge b-teal" id="plCountB">0</span></h3>
             <div class="filters no-print">
               <button class="btn btn-primary btn-sm" id="plAddBtn"><span data-ic="plus"></span> إضافة زيارة للخطة</button>
+              <button class="btn btn-teal btn-sm pl-mgr" id="plMxBtn" onclick="openPlanMatrix()"><span data-ic="grid"></span> الكشف المجمّع الشهري</button>
               <button class="btn btn-ghost btn-sm" data-imp="plans"><span data-ic="upload"></span> استيراد Excel</button>
               <span class="exp-bar" data-exp="plans"></span>
             </div>
@@ -779,8 +789,9 @@ tr.row-sel td{background:color-mix(in srgb,var(--navy-3) 7%,transparent)}
           </div>
           <div class="kpis" id="prKpis"></div>
           <div class="filters no-print" style="margin-bottom:12px">
-            <div class="seg" id="prViewSeg"><button class="on" data-v="summary">ملخص الأخصائيين</button><button data-v="details">تفاصيل الزيارات</button><button data-v="transport">كشف حجز النقل</button><button data-v="months">حسب الشهر</button></div>
-            <span style="margin-right:auto" class="exp-bar" data-exp="planrep"></span>
+            <div class="seg" id="prViewSeg"><button class="on" data-v="summary">ملخص الأخصائيين</button><button data-v="details">تفاصيل الزيارات</button><button data-v="transport">كشف حجز النقل</button><button data-v="months">حسب الشهر</button><button data-v="matrix">الكشف المجمّع الشهري</button></div>
+            <select class="input hidden" id="mxLevel" title="مستوى الكشف المجمّع"></select>
+            <label class="switch hidden" id="mxHideWrap"><input type="checkbox" id="mxHideEmpty"> إخفاء الأيام الخالية عند الطباعة</label><span style="margin-right:auto" class="exp-bar" data-exp="planrep"></span>
           </div>
           <div id="prDaily"></div>
           <div class="table-wrap"><table><thead id="prHead"></thead><tbody id="prBody"></tbody></table></div>
@@ -1233,7 +1244,9 @@ const defaultEmployees = [
 
 const LS = { get:(k,d)=>{ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }, set:(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
 let employees = LS.get('mojaz_employees_saved', null) || [...defaultEmployees];
-let visits = LS.get('mojaz_visits_saved', []);
+const OLD_VT='زيارة تقويمية', NEW_VT='زيارة فحص وتدقيق مستمر';
+const fixVT = v => (v && v.visitType===OLD_VT) ? {...v, visitType:NEW_VT} : v;
+let visits = LS.get('mojaz_visits_saved', []).map(fixVT);
 let adminPassword = LS.get('mojaz_admin_pw', 'admin');
 let me = null;
 let messages = LS.get('mojaz_msgs', []);
@@ -1299,7 +1312,8 @@ function listen(){
       if(localOnly.length) Promise.all(localOnly.map(v=>visitsRef.doc(v.id).set(v))).then(()=>{ toast(`تم رفع ${localOnly.length} زيارة كانت محفوظة على هذا الجهاز فقط إلى السحابة ✓`); migFinish(); }).catch(()=>{ migVisitsDone=false; });
       else migFinish();
     }
-    visits = arr.concat(localOnly); LS.set('mojaz_visits_saved', visits);
+    if(!snap.metadata.fromCache) snap.docs.forEach(doc=>{ const d=doc.data(); if(d&&d.visitType===OLD_VT) doc.ref.update({visitType:NEW_VT}).catch(()=>{}); });
+    visits = arr.concat(localOnly).map(fixVT); LS.set('mojaz_visits_saved', visits);
     const pend = snap.docs.filter(d=>d.metadata.hasPendingWrites).length;
     if(pend) setSync(false, `جارٍ رفع ${pend} زيارة إلى السحابة...`);
     else if(snap.metadata.fromCache) setSync(false, navigator.onLine ? 'تعذّر الوصول لقاعدة البيانات — البيانات محفوظة على هذا الجهاز فقط' : 'لا يوجد إنترنت — ستتم المزامنة لاحقاً');
@@ -1567,7 +1581,7 @@ function renderLog(){
     <td><b>${esc(v.school)}</b></td>
     <td>${esc(v.teacher)}<span class="sub">${esc(v.subject||'')}</span></td>
     <td>${esc(v.specialist)}<span class="sub">${esc(DEPT_SHORT(v.dept))}</span></td>
-    <td><span class="badge b-teal">${esc(v.visitType||'زيارة تقويمية')}</span></td>
+    <td><span class="badge b-teal">${esc(v.visitType||'زيارة فحص وتدقيق مستمر')}</span></td>
     <td>${badge(v.status)}</td>
     <td>${reviewBadge(v)}${(v.comments||[]).length?`<span class="sub">${icon('message').replace('class="i"','class="i" style="width:12px;height:12px;vertical-align:middle"')} ${(v.comments||[]).length} تعليق</span>`:''}</td>
     <td><div class="clip" title="${esc(v.notes)}">${esc(v.notes)}</div></td>
@@ -1634,7 +1648,7 @@ document.querySelectorAll('input[name=vStatus]').forEach(r=>r.addEventListener('
 function editVisit(id){
   const v=visits.find(x=>x.id===id); if(!v||!canEditVisit(v)) return;
   closeModal('mVisit'); $('vId').value=v.id; go('add');
-  $('vId').value=v.id; $('vSpec').value=visitSpecId(v); $('vDate').value=v.date||''; $('vType').value=v.visitType||'زيارة تقويمية';
+  $('vId').value=v.id; $('vSpec').value=visitSpecId(v); $('vDate').value=v.date||''; $('vType').value=v.visitType||'زيارة فحص وتدقيق مستمر';
   $('vSchool').value=v.school||''; $('vTeacher').value=v.teacher||''; $('vSubject').value=v.subject||''; $('vGrade').value=v.grade||'';
   const r=document.querySelector(`input[name=vStatus][value="${v.status}"]`); if(r) r.checked=true;
   $('vFollow').value=v.followUpDate||''; $('vNotes').value=v.notes||''; $('vRecs').value=v.recommendations||'';
@@ -1652,7 +1666,7 @@ function delVisit(id){
 function showVisit(id){
   const v=visits.find(x=>x.id===id); if(!v) return;
   const row=(k,val)=>`<dt>${k}</dt><dd>${val}</dd>`;
-  $('mVisitBody').innerHTML = row('المدرسة',`<b>${esc(v.school)}</b>`)+row('المعلم / الموظف',esc(v.teacher))+row('المادة',esc(v.subject||'—'))+row('الصف / المرحلة',esc(v.grade||'—'))+row('الأخصائي',esc(v.specialist))+row('القسم',esc(v.dept||'—'))+row('نوع الزيارة',esc(v.visitType||'زيارة تقويمية'))+row('تاريخ الزيارة',fmtDate(v.date))+row('الحالة',badge(v.status))+(v.followUpDate?row('موعد المتابعة',fmtDate(v.followUpDate)+(isOverdue(v)?' <span class="overdue">(متأخرة)</span>':'')):'')+row('الملاحظات',esc(v.notes||'—'))+row('التوصيات',esc(v.recommendations||'—'))+(v.closeNote?row('إجراء إغلاق المتابعة',esc(v.closeNote)+`<br><small class="hint">${fmtDate((v.closedAt||'').slice(0,10))}</small>`):'');
+  $('mVisitBody').innerHTML = row('المدرسة',`<b>${esc(v.school)}</b>`)+row('المعلم / الموظف',esc(v.teacher))+row('المادة',esc(v.subject||'—'))+row('الصف / المرحلة',esc(v.grade||'—'))+row('الأخصائي',esc(v.specialist))+row('القسم',esc(v.dept||'—'))+row('نوع الزيارة',esc(v.visitType||'زيارة فحص وتدقيق مستمر'))+row('تاريخ الزيارة',fmtDate(v.date))+row('الحالة',badge(v.status))+(v.followUpDate?row('موعد المتابعة',fmtDate(v.followUpDate)+(isOverdue(v)?' <span class="overdue">(متأخرة)</span>':'')):'')+row('الملاحظات',esc(v.notes||'—'))+row('التوصيات',esc(v.recommendations||'—'))+(v.closeNote?row('إجراء إغلاق المتابعة',esc(v.closeNote)+`<br><small class="hint">${fmtDate((v.closedAt||'').slice(0,10))}</small>`):'');
   $('mVisitFoot').innerHTML = (can('export')?`<button class="btn btn-primary" onclick="printVisit()">${icon('print')} طباعة التقرير</button>`:'')+
     (canClose(v)&&isOpen(v)?`<button class="btn btn-teal" onclick="openClose('${esc(v.id)}')">${icon('check')} إغلاق المتابعة</button>`:'')+
     (canEditVisit(v)?`<button class="btn btn-ghost" onclick="editVisit('${esc(v.id)}')">${icon('edit')} تعديل</button>`:'')+
@@ -1739,7 +1753,7 @@ function renderReports(){
   $('rBody').innerHTML = rows.length ? rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.e.name)}</b><span class="sub">${esc(r.e.role)}</span></td><td>${esc(DEPT_SHORT(r.e.dept))}</td><td><b>${r.total}</b></td><td>${r.schools}</td><td>${r.open?`<span class="badge b-red">${r.open}</span>`:'0'}</td><td>${r.rate==null?'—':r.rate+'%'}</td><td>${r.last?fmtDate(r.last):'<span class="hint">لا توجد</span>'}</td></tr>`).join('') : `<tr><td colspan="8">${emptyHTML('لا يوجد أخصائيون')}</td></tr>`;
   const top=rows.slice(0,12);
   mkChart('chSpec',{type:'bar',data:{labels:top.map(r=>r.e.name.split(' ').slice(0,2).join(' ')),datasets:[{label:'الزيارات',data:top.map(r=>r.total),backgroundColor:'#0f8b7e',borderRadius:6,barThickness:14}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true},y:{grid:{display:false}}}}}, rows.some(r=>r.total));
-  const ty={}; list.forEach(v=>{const k=v.visitType||'زيارة تقويمية'; ty[k]=(ty[k]||0)+1;});
+  const ty={}; list.forEach(v=>{const k=v.visitType||'زيارة فحص وتدقيق مستمر'; ty[k]=(ty[k]||0)+1;});
   mkChart('chType',{type:'doughnut',data:{labels:Object.keys(ty),datasets:[{data:Object.values(ty),backgroundColor:['#2547a8','#0f8b7e','#e4a028','#6d4fd8','#d64545','#64708a'],borderWidth:0}]},options:{cutout:'62%'}}, list.length>0);
 }
 
@@ -2602,13 +2616,13 @@ function renderReports(){
     : `<tr><td colspan="${headers.length}">${emptyHTML('لا توجد زيارات ضمن الفلاتر المحددة')}</td></tr>`;
   const top=rows.slice(0,12);
   mkChart('chSpec',{type:'bar',data:{labels:top.map(r=>r.label.split(' ').slice(0,3).join(' ')),datasets:[{label:'الزيارات',data:top.map(r=>r.total),backgroundColor:'#0f8b7e',borderRadius:6,barThickness:14}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true},y:{grid:{display:false}}}}}, rows.some(r=>r.total));
-  const ty={}; list.forEach(v=>{const k=v.visitType||'زيارة تقويمية'; ty[k]=(ty[k]||0)+1;});
+  const ty={}; list.forEach(v=>{const k=v.visitType||'زيارة فحص وتدقيق مستمر'; ty[k]=(ty[k]||0)+1;});
   mkChart('chType',{type:'doughnut',data:{labels:Object.keys(ty),datasets:[{data:Object.values(ty),backgroundColor:['#2547a8','#0f8b7e','#e4a028','#6d4fd8','#d64545','#64708a'],borderWidth:0}]},options:{cutout:'62%'}}, list.length>0);
 }
 ['rDept','rSpec','rSchool','rSubject','rFrom','rTo'].forEach(id=>$(id).addEventListener('input',renderReports));
 $('rReset').onclick=()=>{ ['rSpec','rSchool','rSubject','rFrom','rTo'].forEach(id=>$(id).value=''); if(myScope()==='all') $('rDept').value=''; renderReports(); };
 const VISIT_HEAD=['التاريخ','الأخصائي','القسم','المدرسة','المعلم','المادة','الصف / المرحلة','نوع الزيارة','الحالة','حالة المراجعة','موعد المتابعة','الملاحظات','التوصيات','إجراء الإغلاق','تعليقات المراجعة'];
-const visitRow=v=>[v.date,v.specialist,v.dept,v.school,v.teacher,v.subject,v.grade,v.visitType||'زيارة تقويمية',v.status,REVIEW[v.reviewStatus||'new'][0],v.followUpDate,v.notes,v.recommendations,v.closeNote,(v.comments||[]).map(c=>c.byName+': '+c.text).join(' | ')];
+const visitRow=v=>[v.date,v.specialist,v.dept,v.school,v.teacher,v.subject,v.grade,v.visitType||'زيارة فحص وتدقيق مستمر',v.status,REVIEW[v.reviewStatus||'new'][0],v.followUpDate,v.notes,v.recommendations,v.closeNote,(v.comments||[]).map(c=>c.byName+': '+c.text).join(' | ')];
 $('rExportDetail').onclick=()=>{ const l=reportList(); if(!l.length) return toast('لا توجد زيارات لتصديرها','bad'); exportXLSX([{name:'تفاصيل الزيارات',headers:VISIT_HEAD,rows:l.map(visitRow)}],`تفاصيل_الزيارات_${today()}.xlsx`); toast(`تم تصدير ${l.length} زيارة`); };
 
 /* ---------- Export engine: print / Excel / PDF ---------- */
@@ -2640,7 +2654,7 @@ function exportXLSX(sheets, filename){
   wb.Workbook={Views:[{RTL:true}]}; XLSX.writeFile(wb, filename);
 }
 const EXPORTERS={
-  log:()=>{ const l=filteredLog(); return {title:'سجل الزيارات الميدانية',subtitle:`${l.length} زيارة`,headers:['التاريخ','المدرسة','المعلم','المادة','الأخصائي','نوع الزيارة','الحالة','المراجعة','الملاحظات'],rows:l.map(v=>[fmtDate(v.date),v.school,v.teacher,v.subject||'',v.specialist,v.visitType||'زيارة تقويمية',v.status,REVIEW[v.reviewStatus||'new'][0],v.notes]),xlsx:[{name:'سجل الزيارات',headers:VISIT_HEAD,rows:l.map(visitRow)}],filename:`سجل_الزيارات_${today()}`}; },
+  log:()=>{ const l=filteredLog(); return {title:'سجل الزيارات الميدانية',subtitle:`${l.length} زيارة`,headers:['التاريخ','المدرسة','المعلم','المادة','الأخصائي','نوع الزيارة','الحالة','المراجعة','الملاحظات'],rows:l.map(v=>[fmtDate(v.date),v.school,v.teacher,v.subject||'',v.specialist,v.visitType||'زيارة فحص وتدقيق مستمر',v.status,REVIEW[v.reviewStatus||'new'][0],v.notes]),xlsx:[{name:'سجل الزيارات',headers:VISIT_HEAD,rows:l.map(visitRow)}],filename:`سجل_الزيارات_${today()}`}; },
   follow:()=>{ const l=followList(); return {title:'المتابعات '+({open:'المفتوحة',overdue:'المتأخرة',closed:'المغلقة'}[followMode]||''),subtitle:'',headers:['المدرسة','المعلم','الأخصائي','تاريخ الزيارة','موعد المتابعة','الحالة','الإجراء المتخذ'],rows:l.map(v=>[v.school,v.teacher,v.specialist,fmtDate(v.date),v.followUpDate?fmtDate(v.followUpDate):'—',v.closedAt?'مغلقة':v.status,v.closeNote||'']),filename:`المتابعات_${today()}`}; },
   reports:()=>{ const t=groupTable(); const l=reportList(); return {title:GROUPS[rGroup].table,subtitle:reportScopeText(),headers:t.headers,rows:t.data,xlsx:[{name:GROUPS[rGroup].table,headers:t.headers,rows:t.data},{name:'تفاصيل الزيارات',headers:VISIT_HEAD,rows:l.map(visitRow)}],filename:`تقرير_${GROUPS[rGroup].t}_${today()}`}; },
   staff:()=>{ const q=norm($('sSearch').value); const l=scopedStaff().filter(e=>!q||norm(e.name+' '+e.role).includes(q)); return {title:'المستخدمون',subtitle:`${l.length} مستخدم`,headers:['الاسم','المسمى الوظيفي','القسم','الدور','اسم الدخول','الحالة','عدد المدارس المسندة','عدد الزيارات'],rows:l.map(e=>[e.name,e.role,e.dept,PERM_LBL[permOf(e)],loginName(e),isActive(e)?'مفعّل':'موقوف',schools.filter(s=>(s.specialists||[]).includes(e.id)).length,visits.filter(v=>visitSpecId(v)===e.id).length]),filename:`المستخدمون_${today()}`}; },
@@ -2665,17 +2679,17 @@ document.querySelectorAll('.exp-bar').forEach(el=>{ const k=el.dataset.exp; el.c
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-k][data-fmt]'); if(b) runExport(b.dataset.k,b.dataset.fmt); });
 
 /* ---------- Import engine ---------- */
-const VISIT_TYPES=['زيارة تقويمية','زيارة إشرافية','زيارة متابعة','زيارة استطلاعية','تنفيذ اختبار / تقويم مركزي','ورشة / لقاء تربوي'];
+const VISIT_TYPES=['زيارة فحص وتدقيق مستمر','زيارة إشرافية','زيارة متابعة','زيارة استطلاعية','تنفيذ اختبار / تقويم مركزي','ورشة / لقاء تربوي'];
 function matchDept(v){ const k=norm(v); if(!k) return ''; return DEPTS.find(d=>norm(d)===k) || DEPTS.find(d=>norm(DEPT_SHORT(d))===k) || DEPTS.find(d=>norm(d).includes(k)||k.includes(norm(DEPT_SHORT(d)))) || ''; }
 function matchTerm(v){ const k=norm(toLatinDigits(v)); if(!k) return ''; if(/اول|1/.test(k)) return TERMS[0]; if(/ثاني|2/.test(k)) return TERMS[1]; return ''; }
 function matchYear(v){ const m=toLatinDigits(v).match(/(\d{4})\s*[\/\-]\s*(\d{4})/); return m?`${m[1]}/${m[2]}`:''; }
 const IMPORTERS={
   visits:{label:'الزيارات الميدانية',can:()=>can('addVisit'),
-    cols:[['date','تاريخ الزيارة',1,'2026-11-15','سنة-شهر-يوم أو يوم/شهر/سنة'],['spec','الرقم الوظيفي للأخصائي',1,'16128287','يجب أن يكون الأخصائي مسجلاً في المنصة'],['school','المدرسة',1,'مدرسة النور للتعليم الأساسي',''],['teacher','المعلم',1,'منى الحارثية',''],['subject','المادة',0,'الرياضيات',''],['grade','الصف / المرحلة',0,STAGES[1],STAGES.join(' / ')],['type','نوع الزيارة',0,'زيارة تقويمية',VISIT_TYPES.join(' / ')],['status','الحالة',0,'مستقرة','مستقرة / قيد المتابعة / عاجلة'],['follow','موعد المتابعة',0,'',''],['notes','الملاحظات',1,'أداء جيد في إدارة الصف',''],['recs','التوصيات',0,'','']],
+    cols:[['date','تاريخ الزيارة',1,'2026-11-15','سنة-شهر-يوم أو يوم/شهر/سنة'],['spec','الرقم الوظيفي للأخصائي',1,'16128287','يجب أن يكون الأخصائي مسجلاً في المنصة'],['school','المدرسة',1,'مدرسة النور للتعليم الأساسي',''],['teacher','المعلم',1,'منى الحارثية',''],['subject','المادة',0,'الرياضيات',''],['grade','الصف / المرحلة',0,STAGES[1],STAGES.join(' / ')],['type','نوع الزيارة',0,'زيارة فحص وتدقيق مستمر',VISIT_TYPES.join(' / ')],['status','الحالة',0,'مستقرة','مستقرة / قيد المتابعة / عاجلة'],['follow','موعد المتابعة',0,'',''],['notes','الملاحظات',1,'أداء جيد في إدارة الصف',''],['recs','التوصيات',0,'','']],
     prep(r){ const date=normDate(r.date); if(!date) return 'تاريخ الزيارة غير صالح'; const e=empById(toLatinDigits(r.spec).trim()); if(!e) return 'الرقم الوظيفي للأخصائي غير مسجل';
       if(myScope()==='own'&&e.id!==me.id) return 'يمكنك استيراد زياراتك فقط'; if(myScope()==='dept'&&normDept(e.dept)!==normDept(me.dept)) return 'الأخصائي من خارج قسمك';
       const st=['مستقرة','قيد المتابعة','عاجلة'].find(x=>norm(x)===norm(r.status))||'مستقرة'; const s=schoolByName(r.school);
-      return {data:{date,specialist:e.name,specialistId:e.id,dept:normDept(e.dept),school:s?s.name:String(r.school).trim(),schoolId:s?s.id:'',teacher:String(r.teacher).trim(),subject:String(r.subject||'').trim(),grade:STAGES.find(x=>norm(x)===norm(r.grade))||(parseStages(r.grade)[0]||''),visitType:VISIT_TYPES.find(x=>norm(x)===norm(r.type))||'زيارة تقويمية',status:st,followUpDate:st==='مستقرة'?'':normDate(r.follow),notes:String(r.notes).trim(),recommendations:String(r.recs||'').trim()},action:'new',show:[date,e.name,r.school,r.teacher,st]}; },
+      return {data:{date,specialist:e.name,specialistId:e.id,dept:normDept(e.dept),school:s?s.name:String(r.school).trim(),schoolId:s?s.id:'',teacher:String(r.teacher).trim(),subject:String(r.subject||'').trim(),grade:STAGES.find(x=>norm(x)===norm(r.grade))||(parseStages(r.grade)[0]||''),visitType:VISIT_TYPES.find(x=>norm(x)===norm(r.type))||'زيارة فحص وتدقيق مستمر',status:st,followUpDate:st==='مستقرة'?'':normDate(r.follow),notes:String(r.notes).trim(),recommendations:String(r.recs||'').trim()},action:'new',show:[date,e.name,r.school,r.teacher,st]}; },
     commit(list){ const now=new Date().toISOString(); const ops=list.map(x=>{ const v={...x.data,id:uid(),reviewStatus:'new',comments:[],createdAt:now,createdBy:me.id,updatedAt:now,updatedBy:me.id,imported:true}; visits.push(v); return {ref:visitsRef,id:v.id,data:v}; }); LS.set('mojaz_visits_saved',visits); return batchWrite(ops); },
     show:['التاريخ','الأخصائي','المدرسة','المعلم','الحالة']},
   staff:{label:'المستخدمون (الأخصائيون)',can:()=>isMgr(),
@@ -2942,6 +2956,8 @@ const pmStatus = (s,k) => (pmRec(s,k)||{}).status || 'none';
 function plCanEdit(p){ if(!me||!p) return false; if(plManage(p.specId)) return true; if(p.specId!==me.id) return false; if(!plSpecMayEdit(p.specId,monthKey(p.date))) return false; if(planCfg.lockApproved && pmStatus(p.specId,monthKey(p.date))==='approved') return false; return true; }
 function plCanAddFor(specId,mk){ if(plManage(specId)) return true; if(specId!==me.id) return false; if(!plSpecMayEdit(specId,mk)) return false; return !(planCfg.lockApproved && pmStatus(specId,mk)==='approved'); }
 const plScoped = () => plans.filter(p=>plSeeSpec(p.specId));
+const PLAN_PURPOSES=['زيارة فحص وتدقيق مستمر',...VISIT_TYPES.filter(t=>t!=='زيارة فحص وتدقيق مستمر')];
+const plPurp = p => p&&p.purpose===OLD_VT?'زيارة فحص وتدقيق مستمر':((p&&p.purpose)||'');
 const plSpecName = p => { const e=empById(p.specId); return e?e.name:(p.specName||''); };
 const plSpecDept = p => { const e=empById(p.specId); return e?normDept(e.dept):(p.dept||''); };
 
@@ -3018,7 +3034,7 @@ function renderPlans(){
       <td class="pl-day">${esc(dayName(p.date))}${isWeekend(p.date)?'<span class="pl-wk">عطلة</span>':''}</td>
       <td style="white-space:nowrap">${fmtDate(p.date)}</td>
       <td><b>${esc(plSpecName(p))}</b>${isMgr()?`<span class="sub">${esc(DEPT_SHORT(plSpecDept(p)))}</span>`:''}</td>
-      <td><b>${esc(p.school)}</b>${p.purpose?`<span class="sub">${esc(p.purpose)}</span>`:''}</td>
+      <td><b>${esc(p.school)}</b>${plPurp(p)?`<span class="sub">${esc(plPurp(p))}</span>`:''}</td>
       <td>${trCell(p)}</td>
       <td><div class="pl-note">${p.notes?esc(p.notes):'<span class="hint">—</span>'}</div></td>
       <td><span class="badge ${s[1]}">${s[0]}</span>${v?'<span class="sub">زيارة مسجلة</span>':''}</td>
@@ -3112,10 +3128,10 @@ function openPlan(id,preset){
   if(mgr) $('pSpec').innerHTML=plStaff().filter(e=>permOf(e)!=='admin').map(e=>opt(e.id,e.name+' — '+DEPT_SHORT(e.dept))).join('');
   const spec=p?p.specId:(preset&&preset.specId)||(mgr?($('plSpec').value||(myPerm()==='head'?me.id:($('pSpec').options[0]||{}).value)):me.id);
   if(mgr) $('pSpec').value=spec;
-  $('pPurpose').innerHTML=opt('','— اختياري —')+VISIT_TYPES.map(t=>opt(t)).join('');
+  $('pPurpose').innerHTML=opt('','— اختياري —')+PLAN_PURPOSES.map(t=>opt(t)).join('');
   fillPlanSchools(spec);
   const mk=$('plMonth').value; const defDate=(preset&&preset.date)||(mk&&mk!==monthKey(localToday())?mk+'-01':localToday());
-  $('pDate').value=p?p.date:defDate; $('pPurpose').value=p?(p.purpose||''):'';
+  $('pDate').value=p?p.date:defDate; $('pPurpose').value=p?plPurp(p):PLAN_PURPOSES[0];
   setPlanSchool(p||{school:''}); $('pNotes').value=p?(p.notes||''):'';
   document.querySelector(`input[name=pTr][value=${p&&p.transport?'yes':'no'}]`).checked=true;
   $('pStatusF').classList.toggle('hidden',!p); document.querySelector(`input[name=pSt][value=${p&&['done','postponed','cancelled'].includes(p.status)?p.status:'planned'}]`).checked=true;
@@ -3281,7 +3297,7 @@ function prTables(){
     .map((x,i)=>[i+1,x.e.name,DEPT_SHORT(x.e.dept),x.a.n,x.a.done,x.a.missed,x.a.pp,x.a.rate==null?'—':x.a.rate+'%',x.a.tr,x.a.bk,x.a.pe,single?PM_ST[pmStatus(x.e.id,single)][0]:`${ms.filter(k=>pmStatus(x.e.id,k)==='approved').length}/${ms.length}`]);
   const detH=['اليوم','التاريخ','الاسم','القسم','المدرسة','الولاية','الغرض','يحتاج نقل','حالة الحجز','تفاصيل الحجز','الحالة','ملاحظات'];
   const wil=p=>((p.schoolId&&schoolById(p.schoolId))||schoolByName(p.school)||{}).wilayat||'';
-  const detR=l.map(p=>[dayName(p.date),p.date,plSpecName(p),DEPT_SHORT(plSpecDept(p)),p.school,wil(p),p.purpose||'',p.transport?'نعم':'لا',p.transport?TR_ST[plTrSt(p)][0]:'',p.trNote||'',PL_ST[plStatus(p)][0],p.notes||'']);
+  const detR=l.map(p=>[dayName(p.date),p.date,plSpecName(p),DEPT_SHORT(plSpecDept(p)),p.school,wil(p),plPurp(p),p.transport?'نعم':'لا',p.transport?TR_ST[plTrSt(p)][0]:'',p.trNote||'',PL_ST[plStatus(p)][0],p.notes||'']);
   const trl=l.filter(p=>p.transport);
   const trH=['م','اليوم','التاريخ','الاسم','القسم','المدرسة','الولاية','حالة الحجز','تفاصيل الحجز','ملاحظات الأخصائي'];
   const trR=trl.map((p,i)=>[i+1,dayName(p.date),p.date,plSpecName(p),DEPT_SHORT(plSpecDept(p)),p.school,wil(p),TR_ST[plTrSt(p)][0],p.trNote||'',p.notes||'']);
@@ -3297,33 +3313,96 @@ function renderPlanRep(){
   fillPlanRepFilters(); const t=prTables(), a=t.agg;
   $('prScope').textContent=`${planPeriodTitle('التقرير',prMonths(),$('prPeriod').value)} · ${prKind==='single'?((empById($('prSpec').value)||{}).name||''):($('prDept').value?DEPT_SHORT($('prDept').value):'جميع الأقسام')}`;
   $('prKpis').innerHTML=kpiHTML('c-navy','calendar','الزيارات المخططة',a.n,`${new Set(t.l.map(p=>p.specId)).size} أخصائي`)+kpiHTML('c-green','checkCircle','نسبة التنفيذ',a.rate==null?'—':a.rate+'%',`${a.done} منفّذة · ${a.missed} لم تُنفَّذ`,a.rate||0)+kpiHTML('c-teal','car','الراغبون في النقل',a.tr,`${a.bk} تم الحجز · ${a.un} تعذّر`)+kpiHTML('c-amber','hourglass','بانتظار الحجز',a.pe,a.pe?'<span class="overdue">تحتاج إلى حجز</span>':'لا توجد طلبات معلقة');
+  const isMx=prView==='matrix'; $('mxHideWrap').classList.toggle('hidden',!isMx); $('mxLevel').classList.toggle('hidden',!isMx); $('prDept').classList.toggle('hidden',isMx); $('prHead').closest('.table-wrap').classList.toggle('hidden',isMx);
+  if(isMx){ $('prDaily').innerHTML=matrixScreenHTML(planMatrix()); return; }
   const V={summary:[t.sumH,t.sumR],details:[t.detH,t.detR],transport:[t.trH,t.trR],months:[t.monH,t.monR]}[prView];
   $('prDaily').innerHTML=prView==='transport'&&t.dayR.length?`<div class="section-t">ملخص الراغبين في النقل حسب اليوم</div><div class="pr-daily">${t.dayR.map(r=>`<span class="chip"><b>${esc(r[0])} ${fmtDate(r[1])}</b>: ${r[2]} · ${esc(r[3])}</span>`).join('')}</div>`:'';
   $('prHead').innerHTML='<tr>'+V[0].map(h=>`<th>${esc(h)}</th>`).join('')+'</tr>';
   $('prBody').innerHTML=V[1].length?V[1].slice(0,500).map(r=>'<tr>'+r.map((c,i)=>`<td>${V[0][i]==='التاريخ'?fmtDate(c):esc(c)}</td>`).join('')+'</tr>').join('')+(V[1].length>500?`<tr><td colspan="${V[0].length}" class="hint">يُعرض أول 500 سجل — صدّر إلى Excel لعرض الكل (${V[1].length})</td></tr>`:''):`<tr><td colspan="${V[0].length}">${emptyHTML('لا توجد بيانات ضمن الفترة والفلاتر المحددة','calendar')}</td></tr>`;
 }
 $('prKindSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; prKind=b.dataset.k; [...$('prKindSeg').children].forEach(x=>x.classList.toggle('on',x===b)); renderPlanRep(); });
+$('mxLevel').addEventListener('change',()=>renderPlanRep());
 $('prViewSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; prView=b.dataset.v; [...$('prViewSeg').children].forEach(x=>x.classList.toggle('on',x===b)); renderPlanRep(); });
 ['prDept','prSpec','prTr','prPeriod','prYear','prM1','prM2','prTerm'].forEach(id=>$(id).addEventListener('change',()=>{ if(id==='prYear'){ $('prM1').dataset.init=''; } renderPlanRep(); }));
+
+
+/* ---- consolidated monthly sheet (الكشف المجمّع الشهري) ---- */
+function fillMxLevel(){ const el=$('mxLevel'); if(!el||!me) return; const all=myScope()==='all'; const cur=el.value;
+  el.innerHTML=(all?opt('all1','جميع الأقسام — في كشف واحد')+opt('allsep','جميع الأقسام — كل قسم في صفحة مستقلة'):'')+DEPTS.filter(d=>all||d===normDept(me.dept)).map(d=>opt(d,DEPT_SHORT(d))).join('');
+  if([...el.options].some(o=>o.value===cur)) el.value=cur; else el.value=el.options[0]?el.options[0].value:''; }
+function planMatrix(){
+  fillMxLevel(); const lvl=$('mxLevel').value||'';
+  const ms=prMonths(), msSet=new Set(ms), single=prKind==='single'?$('prSpec').value:'', trF=$('prTr').value;
+  const all=plScoped().filter(p=>msSet.has(monthKey(p.date))&&(!single||p.specId===single)&&(!trF||(trF==='yes'?p.transport:!p.transport)));
+  const scopeDepts=DEPTS.filter(d=>myScope()==='all'||d===normDept(me.dept));
+  const days=[]; ms.forEach(k=>{ const y=+k.slice(0,4), m=+k.slice(5,7); const n=new Date(y,m,0).getDate(); for(let i=1;i<=n;i++) days.push(`${k}-${String(i).padStart(2,'0')}`); });
+  const build=(label,dl,isAll)=>{
+    const pl=all.filter(p=>dl.includes(plSpecDept(p)));
+    let specs=single?[empById(single)].filter(e=>e&&dl.includes(normDept(e.dept))):plStaff().filter(e=>dl.includes(normDept(e.dept))&&permOf(e)==='specialist');
+    pl.forEach(p=>{ if(!specs.some(e=>e.id===p.specId)){ const e=empById(p.specId)||{id:p.specId,name:p.specName,dept:p.dept}; specs.push(e); } });
+    specs=specs.sort((a,b)=>dl.indexOf(normDept(a.dept))-dl.indexOf(normDept(b.dept))||sortAr(a.name,b.name));
+    const groups=isAll?dl.map(d=>({dept:d,n:specs.filter(e=>normDept(e.dept)===d).length})).filter(g=>g.n):null;
+    const rows=days.filter(d=>!isWeekend(d)||pl.some(p=>p.date===d)).map(d=>{ const dp=pl.filter(p=>p.date===d);
+      const cells=specs.map(e=>dp.filter(p=>p.specId===e.id).map(p=>p.school+(p.transport?' (نقل)':'')).join('، '));
+      const purp=[...new Set(dp.map(plPurp).filter(Boolean))].join('، ');
+      const yes=[...new Set(dp.filter(p=>p.transport).map(plSpecName))], no=[...new Set(dp.filter(p=>!p.transport).map(plSpecName))];
+      const notes=dp.filter(p=>p.notes).map(p=>firstName(plSpecName(p))+': '+p.notes).join(' — ');
+      return {d,cells,purp,yes,no,notes,has:dp.length>0}; });
+    return {dept:label,specs,rows,groups,isAll,count:pl.length};
+  };
+  let secs;
+  if(lvl==='all1') secs=[build('جميع أقسام دائرة التقويم التربوي',scopeDepts,true)];
+  else if(lvl==='allsep') secs=scopeDepts.map(d=>build(d,[d],false));
+  else secs=scopeDepts.filter(d=>d===lvl).map(d=>build(d,[d],false));
+  return secs.filter(x=>x.specs.length||x.count);
+}
+function groupRow(s,cls){ if(!s.groups) return ''; return `<tr>${`<th${cls} colspan="2"></th>`}${s.groups.map(g=>`<th${cls} colspan="${g.n}">${esc(DEPT_SHORT(g.dept))}</th>`).join('')}<th${cls} colspan="4"></th></tr>`; }
+function matrixHeaders(s){ return ['اليوم','التاريخ',...s.specs.map(e=>e.name),'الهدف من الزيارة','طلب السيارات (يرغب في النقل)','لا يرغب في النقل','الملاحظات']; }
+function matrixRowArr(s,r,fmt){ return [dayName(r.d),fmt?fmtDate(r.d):r.d,...r.cells,r.purp,r.yes.length?`${r.yes.length}: ${r.yes.join('، ')}`:'',r.no.join('، '),r.notes]; }
+function matrixTitleLine(){ const ms=prMonths(); const yr=yearOfDate(ms[0]+'-01'); const per=$('prPeriod').value;
+  const term=per==='term'?$('prTerm').value:(new Set(ms.map(k=>termOfDate(k+'-01'))).size===1?termOfDate(ms[0]+'-01'):'');
+  const when=ms.length===1?`شهر ${MONTHS_AR[+ms[0].slice(5,7)-1]}`:(per==='year'?'':`من ${monthLbl(ms[0])} إلى ${monthLbl(ms[ms.length-1])}`);
+  return `خطة الزيارات لمدارس المحافظة${term?' لل'+term.replace('الفصل','فصل'):''} ${when} للعام الدراسي ${yr}م`.replace(/\s+/g,' '); }
+function matrixScreenHTML(secs){
+  if(!secs.length) return emptyHTML('لا توجد بيانات ضمن الفترة المحددة','calendar');
+  return secs.map(s=>{ const H=matrixHeaders(s);
+    return `<div class="mx-sec"><div class="mx-h"><b>${esc(s.dept)}</b><span>${esc(matrixTitleLine())}</span></div>
+    <div class="table-wrap"><table class="mx-t"><thead>${groupRow(s,' class="mx-g"')}<tr>${H.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${s.rows.map(r=>`<tr class="${r.has?'':'mx-empty'}">${matrixRowArr(s,r,true).map((c,i)=>`<td${i<2?' class="mx-d"':''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`; }).join('');
+}
+function matrixPrintHTML(secs){
+  const sig1=`<div class="mx-sig"><div><div>رؤساء الأقسام</div><div class="ln"></div></div><div><div>يعتمد</div><div>مدير دائرة التقويم التربوي</div><div class="ln"></div></div></div>`;
+  const sig=`<div class="mx-sig"><div><div>رئيس القسم</div><div class="ln"></div></div><div><div>يعتمد</div><div>مدير دائرة التقويم التربوي</div><div class="ln"></div></div></div>`;
+  const head=`<div class="mx-ph"><img src="${logoSrc('khanjar')}" alt=""><div class="mid"><div class="t1">خطة الزيارات الشهرية</div><div class="t2">عملية الفحص والتدقيق النهائي والمستمر</div></div><img src="${logoSrc('vision')}" alt=""></div>`;
+  const body=secs.map(s=>{ const H=matrixHeaders(s); const rows=s.rows.filter(r=>r.has||!$('mxHideEmpty')||!$('mxHideEmpty').checked);
+    return `<div class="mx-page">${head}<div class="mx-psec"><div class="mx-pt"><div class="d">${esc(s.dept)}</div><div class="w">${esc(matrixTitleLine())}</div></div>
+    <table class="mx-pt-t${s.isAll&&s.specs.length>10?' mx-dense':''}"><colgroup><col style="width:52px"><col style="width:66px"></colgroup><thead>${groupRow(s,' class="mx-g"')}<tr>${H.map((h,i)=>`<th${i>=2&&i<2+s.specs.length?' class="nm"':''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${matrixRowArr(s,r,false).map((c,i)=>`<td${i<2?' class="dd"':''}>${esc(i===1?r.d.split('-').reverse().map(x=>+x).join('/').replace(/^(\d+)\/(\d+)\/(\d+)$/,'$3/$2/$1'):c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${s.isAll?sig1:sig}</div>`; }).join('');
+  return `<div class="rp mx-print">${body}</div>`;
+}
+EXPORTERS.planmatrix=()=>{ const secs=planMatrix(); const rows=secs.flatMap(s=>s.rows.map(r=>matrixRowArr(s,r,true)));
+  return {title:planPeriodTitle('الكشف المجمّع لخطط الزيارات',prMonths(),$('prPeriod').value),subtitle:'',headers:['—'],rows,customHTML:matrixPrintHTML(secs),
+    xlsx:secs.map(s=>({name:s.isAll?'جميع الأقسام':DEPT_SHORT(s.dept),headers:matrixHeaders(s),rows:s.rows.map(r=>matrixRowArr(s,r,false))})),
+    filename:`الكشف_المجمع_${$('mxLevel').value==='all1'||$('mxLevel').value==='allsep'?'جميع_الأقسام':DEPT_SHORT($('mxLevel').value).replace(/\s+/g,'_')}_${prPeriodTxt().replace(/\s+/g,'_').replace(/\//g,'-')}`}; };
+const _buildReportHTMLP=buildReportHTML; buildReportHTML=function(r){ return r.customHTML||_buildReportHTMLP(r); };
+function openPlanMatrix(){ const mk=$('plMonth').value||monthKey(localToday()); go('reports'); setTimeout(()=>{ $('prPeriod').value='month'; $('prYear').value=yearOfDate(mk+'-01'); $('prM1').dataset.init=''; fillPlanRepFilters(); $('prM1').value=mk; prKind='group'; [...$('prKindSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.k==='group')); fillMxLevel(); $('mxLevel').value=myScope()==='all'?($('plDept').value||'all1'):normDept(me.dept); prView='matrix'; [...$('prViewSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.v==='matrix')); renderPlanRep(); $('prCard').scrollIntoView({behavior:'smooth'}); },160); }
 
 /* ---- exporters & importer ---- */
 EXPORTERS.plans=()=>{ const l=plFiltered(), mk=$('plMonth').value, sp=$('plSpec').value; const spn=!isMgr()?dispName(me):(sp?(empById(sp)||{}).name:'');
   const sub=[spn||($('plDept').value?DEPT_SHORT($('plDept').value):(isMgr()?'جميع الأخصائيين':'')), l.length+' زيارة'].filter(Boolean).join(' · ');
   return {title:'خطة زيارات المدارس بالمحافظة'+(mk?' لشهر '+monthLbl(mk):' للعام الدراسي '+$('plYear').value),subtitle:sub,headers:['اليوم','التاريخ','الاسم','المدرسة','يحتاج نقل','ملاحظات'],rows:l.map(p=>[dayName(p.date),fmtDate(p.date),plSpecName(p),p.school,p.transport?'✓ نعم'+(p.trStatus==='booked'?' (محجوز)':p.trStatus==='unavailable'?' (تعذّر)':''):'✕ لا',p.notes||'']),
-    xlsx:[{name:'الخطة الشهرية',headers:['اليوم','التاريخ','الاسم','القسم','المدرسة','الغرض','يحتاج نقل','حالة الحجز','تفاصيل الحجز','الحالة','ملاحظات'],rows:l.map(p=>[dayName(p.date),p.date,plSpecName(p),DEPT_SHORT(plSpecDept(p)),p.school,p.purpose||'',p.transport?'نعم':'لا',p.transport?TR_ST[plTrSt(p)][0]:'',p.trNote||'',PL_ST[plStatus(p)][0],p.notes||''])}],
+    xlsx:[{name:'الخطة الشهرية',headers:['اليوم','التاريخ','الاسم','القسم','المدرسة','الغرض','يحتاج نقل','حالة الحجز','تفاصيل الحجز','الحالة','ملاحظات'],rows:l.map(p=>[dayName(p.date),p.date,plSpecName(p),DEPT_SHORT(plSpecDept(p)),p.school,plPurp(p),p.transport?'نعم':'لا',p.transport?TR_ST[plTrSt(p)][0]:'',p.trNote||'',PL_ST[plStatus(p)][0],p.notes||''])}],
     filename:`الخطة_الشهرية_${(mk||$('plYear').value).replace('/','-')}${spn?'_'+firstName(spn):''}`}; };
-EXPORTERS.planrep=()=>{ const t=prTables(); const V={summary:['ملخص الخطط الشهرية للأخصائيين',t.sumH,t.sumR],details:['تفاصيل زيارات الخطط الشهرية',t.detH.filter((h,i)=>![3,5,9].includes(i)),t.detR.map(r=>r.filter((c,i)=>![3,5,9].includes(i)).map((c,i)=>i===1?fmtDate(c):c))],transport:['كشف حجز وسائل النقل',t.trH,t.trR.map(r=>r.map((c,i)=>i===2?fmtDate(c):c))],months:['ملخص الخطط حسب الأشهر',t.monH,t.monR]}[prView];
+EXPORTERS.planrep=()=>{ if(prView==='matrix') return EXPORTERS.planmatrix(); const t=prTables(); const V={summary:['ملخص الخطط الشهرية للأخصائيين',t.sumH,t.sumR],details:['تفاصيل زيارات الخطط الشهرية',t.detH.filter((h,i)=>![3,5,9].includes(i)),t.detR.map(r=>r.filter((c,i)=>![3,5,9].includes(i)).map((c,i)=>i===1?fmtDate(c):c))],transport:['كشف حجز وسائل النقل',t.trH,t.trR.map(r=>r.map((c,i)=>i===2?fmtDate(c):c))],months:['ملخص الخطط حسب الأشهر',t.monH,t.monR]}[prView];
   const who=prKind==='single'?((empById($('prSpec').value)||{}).name||''):($('prDept').value?DEPT_SHORT($('prDept').value):'جميع الأقسام');
   return {title:planPeriodTitle(V[0],prMonths(),$('prPeriod').value),subtitle:who,headers:V[1],rows:V[2],
     xlsx:[{name:'ملخص الأخصائيين',headers:t.sumH,rows:t.sumR},{name:'تفاصيل الزيارات',headers:t.detH,rows:t.detR},{name:'كشف حجز النقل',headers:t.trH,rows:t.trR},{name:'النقل حسب اليوم',headers:t.dayH,rows:t.dayR},{name:'حسب الشهر',headers:t.monH,rows:t.monR}],
     filename:`تقرير_الخطط_${prPeriodTxt().replace(/\s+/g,'_').replace(/\//g,'-')}`}; };
 IMPORTERS.plans={label:'الخطط الشهرية',can:()=>!!me&&me.id!=='admin'||isMgr(),
-  cols:[['date','التاريخ',1,'2026-12-06','سنة-شهر-يوم أو يوم/شهر/سنة'],['school','المدرسة',1,'مدرسة النور للتعليم الأساسي','يُفضّل مطابقة اسم المدرسة المسجل'],['spec','الرقم الوظيفي للأخصائي',0,'','اتركه فارغاً لخطتك أنت — مطلوب لرئيس القسم ومسؤول النظام عند إدخال خطط غيرهم'],['tr','يحتاج نقل',0,'نعم','نعم / لا'],['notes','ملاحظات',0,'',''],['purpose','الغرض من الزيارة',0,'زيارة تقويمية',VISIT_TYPES.join(' / ')]],
+  cols:[['date','التاريخ',1,'2026-12-06','سنة-شهر-يوم أو يوم/شهر/سنة'],['school','المدرسة',1,'مدرسة النور للتعليم الأساسي','يُفضّل مطابقة اسم المدرسة المسجل'],['spec','الرقم الوظيفي للأخصائي',0,'','اتركه فارغاً لخطتك أنت — مطلوب لرئيس القسم ومسؤول النظام عند إدخال خطط غيرهم'],['tr','يحتاج نقل',0,'نعم','نعم / لا'],['notes','ملاحظات',0,'',''],['purpose','الغرض من الزيارة',0,'زيارة فحص وتدقيق مستمر',PLAN_PURPOSES.join(' / ')]],
   prep(r){ const date=normDate(r.date); if(!date) return 'التاريخ غير صالح'; const sid=toLatinDigits(r.spec||'').trim()||me.id; const e=empById(sid); if(!e||sid==='admin') return 'الرقم الوظيفي للأخصائي غير مسجل';
     if(!plSeeSpec(sid)||(sid!==me.id&&!plManage(sid))) return 'لا تملك صلاحية إدخال خطة هذا الأخصائي'; if(!plCanAddFor(sid,monthKey(date))) return 'إدخال خطة هذا الشهر مغلق أو الخطة معتمدة';
     const s=schoolByName(r.school); const school=s?s.name:String(r.school).trim(); const tr=/^(نعم|yes|y|1|✓|√|ن)/i.test(String(r.tr||'').trim());
     const old=plans.find(p=>p.specId===sid&&p.date===date&&norm(p.school)===norm(school));
-    return {data:{specId:sid,date,school,schoolId:s?s.id:'',transport:tr,notes:String(r.notes||'').trim(),purpose:VISIT_TYPES.find(x=>norm(x)===norm(r.purpose))||''},oldId:old&&old.id,action:old?'update':'new',show:[date,e.name,school,tr?'نعم':'لا']}; },
+    return {data:{specId:sid,date,school,schoolId:s?s.id:'',transport:tr,notes:String(r.notes||'').trim(),purpose:PLAN_PURPOSES.find(x=>norm(x)===norm(r.purpose))||(norm(r.purpose)===norm(OLD_VT)?PLAN_PURPOSES[0]:(String(r.purpose||'').trim()?'':PLAN_PURPOSES[0]))},oldId:old&&old.id,action:old?'update':'new',show:[date,e.name,school,tr?'نعم':'لا']}; },
   commit(list){ const now=new Date().toISOString(); const touched={}; const ops=list.map(x=>{ const d=x.data, e=empById(d.specId)||{}; const old=plans.find(p=>p.id===x.oldId);
       const p={...(old||{}),...d,id:old?old.id:uid(),specName:e.name||'',dept:normDept(e.dept),year:yearOfDate(d.date),term:termOfDate(d.date),status:old?old.status:'planned',updatedAt:now,updatedBy:me.id,imported:true};
       if(!old){ p.createdAt=now; p.createdBy=me.id; } if(p.transport&&(!old||!old.transport)) p.trStatus='pending'; if(!p.transport){ p.trStatus=''; p.trNote=''; }
@@ -3335,7 +3414,7 @@ IMPORTERS.plans={label:'الخطط الشهرية',can:()=>!!me&&me.id!=='admin'
 
 /* ---- listeners & wiring ---- */
 function listenPlans(){ if(!cloudOK) return;
-  plansRef.onSnapshot(snap=>{ const a=[]; snap.forEach(d=>{ const x=d.data(); if(x) a.push({...x,id:d.id}); }); plans=a; savePlansLocal(); refreshPlans(); },()=>{});
+  plansRef.onSnapshot(snap=>{ const a=[]; snap.forEach(d=>{ const x=d.data(); if(x){ if(x.purpose===OLD_VT){ x.purpose=NEW_VT; if(!snap.metadata.fromCache) d.ref.update({purpose:NEW_VT}).catch(()=>{}); } a.push({...x,id:d.id}); } }); plans=a; savePlansLocal(); refreshPlans(); },()=>{});
   pmRef.onSnapshot(snap=>{ const a=[]; snap.forEach(d=>{ const x=d.data(); if(x) a.push({...x,id:d.id}); }); planMonths=a; savePlansLocal(); refreshPlans(); },()=>{});
   settingsRef.doc('plans').onSnapshot(d=>{ const x=d.data(); if(x){ planCfg={...planCfg,...x}; savePlansLocal(); fillPlanCfg(); } },()=>{}); }
 function refreshPlans(){ if(!me) return; refreshPlanBadge();
